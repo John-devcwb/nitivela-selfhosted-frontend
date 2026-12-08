@@ -87,7 +87,8 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
   
   // Filtrar contas bancárias para vincular (excluir cartões de crédito e investimentos)
   const bankAccountsForLinking = useMemo(() => {
-    return accounts.filter(acc => 
+    return accounts.filter((acc): acc is Account & { id: string } => 
+      typeof acc.id === 'string' && acc.id.length > 0 &&
       acc.id !== account?.id && // Não pode vincular a si mesmo
       acc.type !== AccountType.CREDIT && 
       acc.type !== AccountType.INVESTMENT
