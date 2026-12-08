@@ -27,6 +27,9 @@ export const AccountSharingSection = ({
   isSaving = false,
 }: AccountSharingSectionProps) => {
   const { t } = useI18n();
+  const persistedAccounts = personalAccounts.filter((account): account is Account & { id: string } =>
+    typeof account.id === 'string' && account.id.length > 0
+  );
 
   if (!isInPersonalHousehold || !isSharedHousehold) {
     return (
@@ -46,7 +49,7 @@ export const AccountSharingSection = ({
     );
   }
 
-  if (personalAccounts.length === 0) {
+  if (persistedAccounts.length === 0) {
     return (
       <div className="mb-6 p-4 border border-info/25 rounded-lg">
         <div className="flex items-start">
@@ -109,7 +112,7 @@ export const AccountSharingSection = ({
 
       {/* Account selection list */}
       <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
-        {personalAccounts.map((account) => (
+        {persistedAccounts.map((account) => (
           <label
             key={account.id}
             className="flex items-center p-3 rounded-xl bg-surface-sunken/70 cursor-pointer hover:bg-surface-sunken transition-colors"
