@@ -14,12 +14,11 @@ interface AccountBalanceCardProps {
 export const AccountBalanceCard = ({
   account,
   baseCurrency,
-  transactions = [],
   className = '',
 }: AccountBalanceCardProps) => {
   const balance = useMemo(() => {
-    return getAccountBalance(account, transactions);
-  }, [account, transactions]);
+    return getAccountBalance(account).totalBalance;
+  }, [account]);
 
   const isPositive = balance >= 0;
 
