@@ -1,0 +1,36 @@
+import axios from 'axios';
+
+const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const client = axios.create({ baseURL, timeout: 30000 });
+let token: string | null = null;
+
+export function getLocalToken(): string | null {
+  return token;
+}
+
+export function clearLocalToken(): void {
+  token = null;
+}
+
+export async function discoverAuthMode(): Promise<'local' | 'firebase'> {
+  const response = await client.get('/auth/mode');
+  const mode: unknown = response.data?.data?.mode;
+  if (response.data?.success !== true || (mode !== 'local' && mode !== 'firebase')) {
+    throw new Error('Invalid authentication configuration');
+  }
+  return mode;
+}
+
+export async function authenticateLocal(
+  action: 'login' | 'register',
+  email: string,
+  password: string,
+): Promise<string> {
+  const response = await client.post('/auth/' + action, { email, password });
+  const value: unknown = response.data?.data?.token;
+  if (response.data?.success !== true || typeof value !== 'string' || !value) {
+    throw new Error('Invalid authentication response');
+  }
+  token = value;
+  return value;
+}
