@@ -314,7 +314,6 @@ const Reports = () => {
     const monthTransactions = getTransactionsByMonth(transactions, selectedMonth);
     const expenses = monthTransactions.filter(t => {
       if (t.type !== TransactionType.EXPENSE) return false;
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       return !isInvoicePayment(t);
     });
 
@@ -345,7 +344,6 @@ const Reports = () => {
     const expenses = monthTransactions.filter(t => {
       if (!t.date) return false;
       if (t.type !== TransactionType.EXPENSE) return false;
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       return !isInvoicePayment(t);
     });
 
