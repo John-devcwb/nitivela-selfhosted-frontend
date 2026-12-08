@@ -54,7 +54,7 @@ export function getAccountBalance(account: Account | null | undefined): AccountB
     availableBalance = account.availableBalance;
   } else {
     // Calculate as totalBalance - allocatedBalance
-    availableBalance = Math.max(0, totalBalance - allocatedBalance);
+    availableBalance = totalBalance - allocatedBalance;
   }
 
   // Ensure consistency: totalBalance = availableBalance + allocatedBalance
