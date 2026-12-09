@@ -21,7 +21,7 @@ export const PageHeader = ({ title, description, children }: PageHeaderProps) =>
   // - Se tiver 2 ou menos: mostrar todos
   // - Se tiver 3: mostrar os 2 primeiros e o último sempre visível (para menus de ação)
   // - Se tiver mais de 3: mostrar os 2 primeiros, o último sempre visível, resto no dropdown
-  let mobileVisible: React.ReactElement[] = [];
+  let mobileVisible: React.ReactElement[];
   let mobileAlwaysVisible: React.ReactElement[] = [];
   let mobileHidden: React.ReactElement[] = [];
   

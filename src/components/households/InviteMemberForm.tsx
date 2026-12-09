@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { UserPlus } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 
-const inviteMemberSchema = z.object({
+export const inviteMemberSchema = z.object({
   email: z.string().email('Email inválido'),
   role: z.enum(['EDITOR', 'VIEWER']),
 });

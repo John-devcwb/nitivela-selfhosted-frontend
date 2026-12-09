@@ -22,7 +22,7 @@ export function useBudgetAlerts(selectedMonth: Date, categoryData: any[], totalE
 
     return monthBudgets
       .map((budget): BudgetAlert => {
-        let spent = 0;
+        let spent: number;
 
         if (isGeneralBudget(budget)) {
           if (budget.type === TransactionType.EXPENSE) {

@@ -50,7 +50,7 @@ export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: B
     const categoryData = getTransactionsByCategory(monthTransactions);
 
     return monthBudgets.map((budget) => {
-      let spent = 0;
+      let spent: number;
 
       if (isGeneralBudget(budget)) {
         if (budget.type === TransactionType.EXPENSE) {
