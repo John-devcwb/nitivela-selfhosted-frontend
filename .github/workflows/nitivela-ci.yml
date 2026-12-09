@@ -20,6 +20,7 @@ jobs:
       - name: Dependency audit (high and critical)
         run: npm audit --audit-level=high
       - run: npm ci
+        id: install
       - run: npm run build
       - name: Financial balance regression tests
         run: |
@@ -31,4 +32,4 @@ jobs:
           npx --no-install esbuild tests/split-cents.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/nitivela-split.test.cjs
           node --test /tmp/nitivela-split.test.cjs
       - run: npx --no-install tsc --noEmit
-        if: always()
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
