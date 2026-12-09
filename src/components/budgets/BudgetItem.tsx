@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Budget } from '../../types';
 import { formatCurrency } from '../../utils/format';
 import { BudgetActionsMenu } from '../BudgetActionsMenu';
@@ -13,7 +14,7 @@ interface BudgetItemProps {
   baseCurrency: string;
   onEdit: (budget: Budget) => void;
   onDelete: (id: string) => void;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const BudgetItem = ({
