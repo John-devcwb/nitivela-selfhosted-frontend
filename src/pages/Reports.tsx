@@ -17,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { ExpensesByCategoryWidget, IncomeByCategoryWidget } from '../components/widgets';
 import { MonthlyComparison, Transaction } from '../types';
 import { TransactionType, CategoryName, getCategoryDisplayName, getCategoriesByType, CategoryType } from '../lib/enums';
-import { useAllTransactions } from '../hooks/api/useTransactions';
+import { useAllTransactions, type Transaction as ApiTransaction } from '../hooks/api/useTransactions';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCategories } from '../hooks/api/useCategories';
 import { PageHeader } from '../components/PageHeader';
@@ -98,13 +98,14 @@ const Reports = () => {
   }, [t, custom]);
 
   // Função auxiliar para converter transações do backend
-  const convertTransactions = useCallback((data: Transaction[] | undefined) => {
+  const convertTransactions = useCallback((data: ApiTransaction[] | undefined) => {
     if (!data || data.length === 0) return [];
     
     return data
-      .map((t) => {
+      .map((transaction) => {
+        const t = transaction;
         const catName = t.categoryName || 'OTHER_EXPENSES';
-        const disp = () => getCategoryDisplayName(catName as CategoryName, t as unknown as Record<string, string>, custom);
+        const disp = () => resolveCategoryName(catName);
         
         const type = (t.type === 'INCOME' || t.type === 'EXPENSE')
           ? (t.type === 'INCOME' ? TransactionType.INCOME : TransactionType.EXPENSE)
@@ -156,9 +157,7 @@ const Reports = () => {
       })
       .filter((x): x is Transaction => x !== null)
       .sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [custom]);
-
-  const transactions = useMemo(() => convertTransactions(transactionsData), [transactionsData, convertTransactions]);
+  }, [resolveCategoryName]); = useMemo(() => convertTransactions(transactionsData), [transactionsData, convertTransactions]);
   const comparisonTransactions = useMemo(() => convertTransactions(comparisonTransactionsData), [comparisonTransactionsData, convertTransactions]);
   const yearsTransactions = useMemo(() => convertTransactions(yearsTransactionsData), [yearsTransactionsData, convertTransactions]);
 
