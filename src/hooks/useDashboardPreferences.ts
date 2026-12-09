@@ -37,20 +37,20 @@ export const useDashboardPreferences = () => {
     }
 
     if (user?.dashboardPreferences) {
-      const prefs = user.dashboardPreferences as DashboardPreferences;
-      // Garantir que todos os widgets padrão existam
+      const rawWidgets: unknown = user.dashboardPreferences.widgets;
+      const savedWidgets: unknown[] = Array.isArray(rawWidgets) ? rawWidgets : [];
       const mergedWidgets = DEFAULT_WIDGETS.map(defaultWidget => {
-        const savedWidget = prefs.widgets?.find(w => w.id === defaultWidget.id);
-        if (savedWidget) {
-          return {
-            ...savedWidget,
-            order: savedWidget.order ?? defaultWidget.order,
-            enabled: savedWidget.enabled ?? defaultWidget.enabled,
-          };
-        }
-        return defaultWidget;
+        const saved = savedWidgets.find((value): value is Record<string, unknown> =>
+          typeof value === 'object' && value !== null &&
+          'id' in value && value.id === defaultWidget.id);
+        return {
+          ...defaultWidget,
+          order: typeof saved?.order === 'number' && Number.isSafeInteger(saved.order) && saved.order >= 0
+            ? saved.order : defaultWidget.order,
+          enabled: typeof saved?.enabled === 'boolean' ? saved.enabled : defaultWidget.enabled,
+        };
       });
-      
+
       // Ordenar pela ordem salva
       const sortedWidgets = mergedWidgets.sort((a, b) => a.order - b.order);
       
@@ -67,7 +67,7 @@ export const useDashboardPreferences = () => {
     if (!currentUser) return;
 
     await updatePreferences.mutateAsync({
-      dashboardPreferences: newPreferences,
+      dashboardPreferences: { ...newPreferences },
     });
     setPreferences(newPreferences);
   }, [currentUser, updatePreferences]);
