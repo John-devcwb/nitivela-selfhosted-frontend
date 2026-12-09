@@ -38,7 +38,7 @@ export interface MergedCategoryOption {
  * @deprecated Prefer getMergedCategories to include custom categories
  */
 export function getBaseCategories(translations: Translations): string[] {
-  return getAllCategoryNames().map((name) => getCategoryDisplayName(name, translations as unknown as Record<string, string>));
+  return getAllCategoryNames().map((name) => getCategoryDisplayName(name, translations));
 }
 
 /**
@@ -56,7 +56,7 @@ export const BASE_CATEGORIES = getAllCategoryNames().map((name) => getCategoryDi
 export function getMergedCategories(
   type: CategoryType | undefined,
   custom: CustomCategoryInfo[],
-  t: Record<string, string>
+  t: object
 ): MergedCategoryOption[] {
   const systemNames =
     type === CategoryType.INCOME
@@ -71,7 +71,7 @@ export function getMergedCategories(
     icon: undefined,
   }));
   const customFiltered =
-    type != null ? custom.filter((c: { type?: CategoryType }) => c.type === type) : custom;
+    type != null ? custom.filter((c) => c.type === type) : custom;
   const customOpts: MergedCategoryOption[] = customFiltered.map((c) => ({
     value: `${CUSTOM_CATEGORY_PREFIX}${c.id}`,
     display: c.name,
