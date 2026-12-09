@@ -76,7 +76,7 @@ const SettingsPage = () => {
   const { locale, setLocale, t } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { success, error: showError } = useToastContext();
-  const { currentUser } = useAuth();
+  const { currentUser, isAuthenticated } = useAuth();
   const { referralCount, getInviteLink } = useReferral();
   const { install, isInstalled, canInstall } = usePWAInstall();
   const [linkCopied, setLinkCopied] = useState(false);
@@ -188,7 +188,7 @@ const SettingsPage = () => {
 
   const handleCountryChange = useCallback(
     async (countryCode: string) => {
-      if (!currentUser) return;
+      if (!isAuthenticated) return;
 
       setSelectedCountry(countryCode);
 
@@ -200,7 +200,6 @@ const SettingsPage = () => {
         const suggestedCurrency = COUNTRY_CURRENCY_MAP[countryCode];
         if (suggestedCurrency) {
           updateData.baseCurrency = suggestedCurrency;
-          setBaseCurrency(suggestedCurrency);
         }
 
         await updatePreferences.mutateAsync(updateData);
@@ -214,8 +213,7 @@ const SettingsPage = () => {
       }
     },
     [
-      currentUser,
-      setBaseCurrency,
+      isAuthenticated,
       updatePreferences,
       showError,
       success,
@@ -224,7 +222,7 @@ const SettingsPage = () => {
   );
 
   const handleRestartOnboarding = useCallback(async () => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     setIsRestartingOnboarding(true);
     try {
@@ -242,7 +240,7 @@ const SettingsPage = () => {
       setIsRestartingOnboarding(false);
     }
   }, [
-    currentUser,
+    isAuthenticated,
     updatePreferences,
     success,
     t.onboardingRestarted,
