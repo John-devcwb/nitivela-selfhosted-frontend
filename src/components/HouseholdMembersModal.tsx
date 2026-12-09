@@ -114,7 +114,7 @@ export function HouseholdMembersModal({
   }, [currentUserMembership?.sharedAccountIds]);
   
   // Check if this is a shared household (not personal)
-  const isSharedHousehold = personalHousehold !== null && personalHousehold.id !== householdId;
+  const isSharedHousehold = Boolean(personalHousehold && personalHousehold.id !== householdId);
   
   // Debug logs removed
 
@@ -382,7 +382,7 @@ export function HouseholdMembersModal({
             pendingCount={pendingCount}
             isLoading={isLoading || invitesLoading}
             isOwner={isOwner}
-            currentUser={authUser ?? null}
+            currentUser={authUser?.id ? { id: authUser.id } : null}
             isSharedHousehold={isSharedHousehold}
             getRoleLabel={getRoleLabel}
             onCancelInvite={handleCancelInvite}
