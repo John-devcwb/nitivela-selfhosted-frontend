@@ -32,6 +32,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 // Design system catalog, development builds only.
 const UiGallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/UiGallery')) : null;
 const Transactions = lazy(() => import('./pages/Transactions'));
+const Import = lazy(() => import('./pages/Import'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Budgets = lazy(() => import('./pages/Budgets'));
 const RecurringTransactions = lazy(() => import('./pages/RecurringTransactions'));
@@ -223,6 +224,7 @@ function AppRoutes() {
           >
             <Route index element={<Dashboard />} />
             <Route path="transactions" element={<Transactions />} />
+            <Route path="import" element={<Import />} />
             <Route path="budgets" element={<Budgets />} />
             <Route path="recurring" element={<RecurringTransactions />} />
             <Route path="accounts" element={<Accounts />} />
