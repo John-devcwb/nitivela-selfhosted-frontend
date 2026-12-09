@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recta-v2';
+const CACHE_NAME = 'nitivela-v3';
 const urlsToCache = [
   '/',
   '/index.html'
@@ -14,6 +14,8 @@ const SENSITIVE_ENDPOINTS = [
   '/app/credit-cards',
   '/app/reports',
   '/app/settings',
+  '/app/debts',
+  '/app/import',
   // Firestore endpoints
   'firestore.googleapis.com',
   'firebaseio.com',
