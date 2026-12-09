@@ -126,23 +126,26 @@ export function useTransactions(params: ListTransactionsParams) {
         }
       });
 
-      const response = await apiClient.get<any>('/transactions', queryParams);
-      // Backend returns { success: true, data: [...], pagination: {...} }
-      // But ApiResponse type doesn't include pagination, so we need to access it directly
-      const pagination = (response as any).pagination;
-      
-      // We need to return { data: [...], pagination: {...} }
-      if (response.success && response.data) {
-        return {
-          data: response.data,
-          pagination: pagination || {
-            nextCursor: null,
-            hasMore: false,
-          },
-        } as PaginatedTransactionsResponse;
+      const response = await apiClient.get<Transaction[]>('/transactions', queryParams);
+      if (!response.success || !Array.isArray(response.data)) {
+        throw new Error(response.error || 'Invalid transaction list response');
       }
-      // Fallback: if response is already in the correct format
-      return response as PaginatedTransactionsResponse;
+      const pagination: unknown = Object.getOwnPropertyDescriptor(response, 'pagination')?.value;
+      if (!pagination || typeof pagination !== 'object' ||
+          !('nextCursor' in pagination) || !('hasMore' in pagination) ||
+          (pagination.nextCursor !== null && typeof pagination.nextCursor !== 'string') ||
+          typeof pagination.hasMore !== 'boolean' ||
+          (pagination.hasMore && !pagination.nextCursor)) {
+        throw new Error('Invalid transaction pagination response');
+      }
+      return {
+        data: response.data,
+        pagination: {
+          nextCursor: pagination.nextCursor,
+          hasMore: pagination.hasMore,
+          ...('total' in pagination && typeof pagination.total === 'number' ? { total: pagination.total } : {}),
+        },
+      } satisfies PaginatedTransactionsResponse;
     },
   });
 }
@@ -168,23 +171,26 @@ export function useLoadMoreTransactions() {
         }
       });
 
-      const response = await apiClient.get<any>('/transactions', queryParams);
-      // Backend returns { success: true, data: [...], pagination: {...} }
-      // But ApiResponse type doesn't include pagination, so we need to access it directly
-      const pagination = (response as any).pagination;
-      
-      // We need to return { data: [...], pagination: {...} }
-      if (response.success && response.data) {
-        return {
-          data: response.data,
-          pagination: pagination || {
-            nextCursor: null,
-            hasMore: false,
-          },
-        } as PaginatedTransactionsResponse;
+      const response = await apiClient.get<Transaction[]>('/transactions', queryParams);
+      if (!response.success || !Array.isArray(response.data)) {
+        throw new Error(response.error || 'Invalid transaction list response');
       }
-      // Fallback: if response is already in the correct format
-      return response as PaginatedTransactionsResponse;
+      const pagination: unknown = Object.getOwnPropertyDescriptor(response, 'pagination')?.value;
+      if (!pagination || typeof pagination !== 'object' ||
+          !('nextCursor' in pagination) || !('hasMore' in pagination) ||
+          (pagination.nextCursor !== null && typeof pagination.nextCursor !== 'string') ||
+          typeof pagination.hasMore !== 'boolean' ||
+          (pagination.hasMore && !pagination.nextCursor)) {
+        throw new Error('Invalid transaction pagination response');
+      }
+      return {
+        data: response.data,
+        pagination: {
+          nextCursor: pagination.nextCursor,
+          hasMore: pagination.hasMore,
+          ...('total' in pagination && typeof pagination.total === 'number' ? { total: pagination.total } : {}),
+        },
+      } satisfies PaginatedTransactionsResponse;
     },
     onSuccess: (newData, variables) => {
       // Append new data to existing cache
