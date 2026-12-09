@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { auth } from '../config/firebase';
-import { getLocalToken } from './localAuth';
+import { getLocalToken, getDiscoveredAuthMode } from './localAuth';
 
 // Get API base URL from environment variable or default to localhost
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
@@ -47,8 +47,7 @@ export interface PaginatedResponse<T> {
  * Forces token refresh to ensure we have a valid token
  */
 async function getAuthToken(forceRefresh = false): Promise<string | null> {
-  const localToken = getLocalToken();
-  if (localToken) return localToken;
+  if (getDiscoveredAuthMode() === 'local') return getLocalToken();
   const user = auth.currentUser;
   if (!user) {
     return null;
