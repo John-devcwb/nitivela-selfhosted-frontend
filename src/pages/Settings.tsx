@@ -70,6 +70,7 @@ import {
   GoogleAuthProvider,
   reauthenticateWithPopup,
 } from "firebase/auth";
+import { auth } from "../config/firebase";
 
 const SettingsPage = () => {
   const { baseCurrency, setBaseCurrency, getCurrencyInfo } = useCurrency();
@@ -297,7 +298,7 @@ const SettingsPage = () => {
         // 3. Depois deletar conta no Firebase Auth
         // Tentar deletar - se exigir reautenticação, o erro será capturado abaixo
         try {
-          await deleteUser(currentUser);
+          if (auth) await deleteUser(currentUser);
         } catch (deleteError: any) {
           // Se o Firebase exigir reautenticação recente para email/senha
           if (
@@ -516,7 +517,7 @@ const SettingsPage = () => {
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
           {t.pwaInfoDescription ||
-            "Instale o Recta na tela inicial do seu celular ou computador para acesso rápido e melhor experiência!"}
+            "Instale o Nitivela na tela inicial do seu celular ou computador para acesso rápido e melhor experiência!"}
         </p>
 
         {isInstalled ? (
@@ -933,7 +934,7 @@ const SettingsPage = () => {
         </a>
       </div>
 
-      {/* Resetar Conta do Recta */}
+      {/* Resetar Conta do Nitivela */}
       <div className="bg-surface-elevated border border-orange-200 dark:border-orange-800 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
           <RefreshCcw className="h-5 w-5 mr-2 text-orange-500" />

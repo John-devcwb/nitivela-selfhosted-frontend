@@ -53,7 +53,7 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
   const share = async () => {
     if (!joinCode?.code) return;
     try {
-      await navigator.share({ title: 'Recta', text: t.joinLinkShareText.replace('{{code}}', formatJoinCode(joinCode.code)), url: link });
+      await navigator.share({ title: 'Nitivela', text: t.joinLinkShareText.replace('{{code}}', formatJoinCode(joinCode.code)), url: link });
     } catch {
       // Dismissing the share sheet rejects too: nothing to report
     }

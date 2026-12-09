@@ -85,7 +85,7 @@ const ResetAccountModal = ({
                 <AlertTriangle className="h-5 w-5 text-negative" />
               </div>
               <h3 className="text-lg font-medium text-content">
-                {t.resetRectaAccount || 'Resetar Conta do Recta'}
+                {t.resetRectaAccount || 'Resetar Conta do Nitivela'}
               </h3>
             </div>
             <button

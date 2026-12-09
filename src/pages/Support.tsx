@@ -75,7 +75,7 @@ const Support = () => {
             <div className="space-y-6">
               <div className="bg-surface-sunken rounded-lg p-6 border border-line">
                 <h3 className="text-xl font-semibold text-content mb-3">
-                  Como criar uma conta no Recta?
+                  Como criar uma conta no Nitivela?
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
                   Para criar uma conta, clique em "Começar" na página inicial e siga as instruções. 
@@ -101,7 +101,7 @@ const Support = () => {
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
                   Acesse a página de Orçamentos e clique em "Novo Orçamento". Defina uma categoria, 
-                  o valor limite e o período (mensal, semanal, etc.). O Recta acompanhará seus gastos 
+                  o valor limite e o período (mensal, semanal, etc.). O Nitivela acompanhará seus gastos 
                   e alertará quando você estiver próximo ou ultrapassar o limite.
                 </p>
               </div>
@@ -141,10 +141,10 @@ const Support = () => {
 
               <div className="bg-surface-sunken rounded-lg p-6 border border-line">
                 <h3 className="text-xl font-semibold text-content mb-3">
-                  O Recta é gratuito?
+                  O Nitivela é gratuito?
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
-                  Sim! Atualmente o Recta está em versão beta e é totalmente gratuito. 
+                  Sim! Atualmente o Nitivela está em versão beta e é totalmente gratuito. 
                   No futuro, planejamos oferecer planos premium com recursos adicionais, 
                   mas a versão básica continuará disponível gratuitamente.
                 </p>
@@ -199,7 +199,7 @@ const Support = () => {
                       Feedback e Sugestões
                     </h3>
                     <p className="text-content-secondary">
-                      Tem uma ideia para melhorar o Recta? Adoraríamos ouvir! Use o modal de feedback 
+                      Tem uma ideia para melhorar o Nitivela? Adoraríamos ouvir! Use o modal de feedback 
                       dentro do aplicativo (disponível no menu de comandos) ou envie um e-mail.
                     </p>
                   </div>
@@ -211,7 +211,7 @@ const Support = () => {
           {/* Tips Section */}
           <section className="mb-12">
             <h2 className="text-3xl font-bold text-content mb-6">
-              Dicas para Usar o Recta
+              Dicas para Usar o Nitivela
             </h2>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -230,7 +230,7 @@ const Support = () => {
                   🎯 Defina Metas
                 </h3>
                 <p className="text-content-secondary text-sm">
-                  Crie metas de economia para objetivos específicos. O Recta acompanhará seu progresso 
+                  Crie metas de economia para objetivos específicos. O Nitivela acompanhará seu progresso 
                   e te ajudará a alcançar seus objetivos financeiros.
                 </p>
               </div>
@@ -262,7 +262,7 @@ const Support = () => {
       {/* Footer */}
       <footer className="bg-surface-sunken border-t border-line py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-content-secondary">
-          <p>© {new Date().getFullYear()} Recta. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} Nitivela. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>

@@ -1,6 +1,7 @@
 import { initializeApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
 import { getAnalytics, Analytics, isSupported } from 'firebase/analytics';
+import { hasFirebaseConfig } from './firebaseConfig';
 
 interface FirebaseConfig {
   apiKey: string;
@@ -20,26 +21,29 @@ const firebaseConfig: FirebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app: FirebaseApp = initializeApp(firebaseConfig);
-export const auth: Auth = getAuth(app);
+/** Sem config completa (ex.: AUTH_MODE=local), Firebase não é inicializado. */
+export const isFirebaseConfigured = hasFirebaseConfig(import.meta.env);
+const app: FirebaseApp | null = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth: Auth | null = app ? getAuth(app) : null;
 
 // Helper para verificar se está em localhost
 const isLocalhost = () => {
   if (typeof window === 'undefined') return false;
-  return window.location.hostname === 'localhost' || 
+  return window.location.hostname === 'localhost' ||
          window.location.hostname === '127.0.0.1' ||
          window.location.hostname === '[::1]';
 };
 
 // Inicializar Analytics apenas no cliente e se não estiver em localhost
 let analytics: Analytics | null = null;
-if (typeof window !== 'undefined' && !isLocalhost()) {
+if (app && typeof window !== 'undefined' && !isLocalhost()) {
   isSupported().then((supported) => {
-    if (supported) {
+    if (supported && app) {
       analytics = getAnalytics(app);
     }
+  }).catch(() => {
+    // Analytics indisponível nunca derruba o app
   });
 }
 
 export { analytics };
-

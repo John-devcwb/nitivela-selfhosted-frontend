@@ -36,12 +36,12 @@ const PrivacyPolicy = () => {
               1. Introdução
             </h2>
             <p className="text-content-secondary leading-relaxed">
-              O Recta ("nós", "nosso" ou "aplicativo") está comprometido em proteger sua privacidade. Esta Política de Privacidade 
+              O Nitivela ("nós", "nosso" ou "aplicativo") está comprometido em proteger sua privacidade. Esta Política de Privacidade 
               explica como coletamos, usamos, divulgamos e protegemos suas informações quando você usa nosso serviço de gerenciamento financeiro,
               seja pelo site ou pelos aplicativos para iOS (iPhone) e Android.
             </p>
             <p className="text-content-secondary leading-relaxed mt-4">
-              Todos os dados financeiros no Recta são digitados por você. O Recta não se conecta a bancos, não movimenta dinheiro
+              Todos os dados financeiros no Nitivela são digitados por você. O Nitivela não se conecta a bancos, não movimenta dinheiro
               e não pede senhas bancárias nem números completos de cartão.
             </p>
           </section>
@@ -62,7 +62,7 @@ const PrivacyPolicy = () => {
               <li>Informações de autenticação (através do Firebase Authentication, do Google)</li>
               <li>
                 Se você entrar com Apple ou Google: o identificador da conta, o e-mail e o nome que o provedor compartilhar
-                com o Recta. Com "Ocultar meu e-mail" da Apple, recebemos apenas o endereço de retransmissão
+                com o Nitivela. Com "Ocultar meu e-mail" da Apple, recebemos apenas o endereço de retransmissão
               </li>
               <li>Preferências de idioma e moeda</li>
             </ul>
@@ -107,7 +107,7 @@ const PrivacyPolicy = () => {
               </li>
               <li>
                 <strong>Bloqueio do app (Face ID, Touch ID ou senha do aparelho):</strong> é opcional e verificado pelo próprio
-                sistema operacional. O Recta nunca lê, recebe ou armazena dados biométricos
+                sistema operacional. O Nitivela nunca lê, recebe ou armazena dados biométricos
               </li>
               <li>
                 <strong>Dados guardados no aparelho:</strong> tokens de sessão ficam no armazenamento seguro do sistema (Keychain
@@ -119,7 +119,7 @@ const PrivacyPolicy = () => {
               </li>
               <li>
                 <strong>Siri e Atalhos:</strong> os comandos apenas abrem o aplicativo para você registrar um lançamento; o
-                conteúdo é enviado ao Recta como qualquer outro lançamento digitado
+                conteúdo é enviado ao Nitivela como qualquer outro lançamento digitado
               </li>
               <li>
                 <strong>Modo demonstração:</strong> usa dados de exemplo gerados no aparelho; nada é enviado aos nossos servidores
@@ -245,7 +245,7 @@ const PrivacyPolicy = () => {
               9. Privacidade de Menores
             </h2>
             <p className="text-content-secondary leading-relaxed">
-              O Recta não é destinado a menores de 18 anos. Não coletamos intencionalmente informações pessoais de menores. 
+              O Nitivela não é destinado a menores de 18 anos. Não coletamos intencionalmente informações pessoais de menores. 
               Se descobrirmos que coletamos informações de um menor, tomaremos medidas para excluir essas informações imediatamente.
             </p>
           </section>
@@ -288,7 +288,7 @@ const PrivacyPolicy = () => {
       {/* Footer */}
       <footer className="bg-surface-sunken border-t border-line py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-content-secondary">
-          <p>© {new Date().getFullYear()} Recta. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} Nitivela. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>

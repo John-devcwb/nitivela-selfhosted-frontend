@@ -144,6 +144,19 @@ if (import.meta.env.VITE_SENTRY_DSN && !isLocalhost()) {
   }, true); // Use capture phase to catch errors early
 }
 
+// Em dev/localhost o SW não roda: um SW antigo (de um build/preview anterior
+// na mesma origem) serviria HTML/assets velhos e abriria o PWA em tela branca.
+if ('serviceWorker' in navigator && import.meta.env.DEV) {
+  navigator.serviceWorker.getRegistrations()
+    .then((registrations) => Promise.all(registrations.map((r) => r.unregister())))
+    .catch(() => {});
+  if ('caches' in window) {
+    caches.keys()
+      .then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      .catch(() => {});
+  }
+}
+
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

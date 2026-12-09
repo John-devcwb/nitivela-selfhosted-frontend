@@ -127,7 +127,7 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
               id="whats-new-title"
               className="font-rounded text-xl font-bold text-content"
             >
-              {t.whatsNewTitle || 'Novidades do Recta'}
+              {t.whatsNewTitle || 'Novidades do Nitivela'}
             </h2>
           </div>
           {isUnderstood && hasScrolledToEnd && (
@@ -182,7 +182,7 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
               </div>
             </section>
 
-            {/* Recta no iPhone */}
+            {/* Nitivela no iPhone */}
             <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#6D4CFF] to-[#4A2EE0] p-5 text-white">
               <div className="flex items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">

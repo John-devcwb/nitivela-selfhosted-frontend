@@ -6,7 +6,8 @@
  * Keep this file free of browser and React imports: vite.config.ts imports it.
  */
 
-export const SITE_URL = 'https://www.recta.app';
+/** Sem domínio próprio definido: URLs absolutas usam a origem atual (runtime) ou caminho relativo (build). */
+export const SITE_URL = '';
 
 export interface PageMeta {
   title: string;
@@ -17,48 +18,48 @@ export interface PageMeta {
 }
 
 export const HOME_META: PageMeta = {
-  title: 'Recta - Gerenciador Financeiro | Controle suas Finanças em um Só Lugar',
+  title: 'Nitivela - Gerenciador Financeiro | Controle suas Finanças em um Só Lugar',
   description:
-    'Reúna todas as suas despesas em um único aplicativo e simplifique suas finanças com o Recta. Controle suas contas, cartões, orçamentos e metas de economia de forma inteligente e segura.',
+    'Reúna todas as suas despesas em um único aplicativo e simplifique suas finanças com o Nitivela. Controle suas contas, cartões, orçamentos e metas de economia de forma inteligente e segura.',
   canonicalPath: '/',
 };
 
 /** Public pages with a static HTML copy generated at build time. */
 export const STATIC_PAGE_META: Record<string, PageMeta> = {
   '/privacy': {
-    title: 'Política de Privacidade | Recta',
+    title: 'Política de Privacidade | Nitivela',
     description:
-      'Como o Recta coleta, usa e protege seus dados no app web, no iPhone e no Android, de acordo com a LGPD.',
+      'Como o Nitivela coleta, usa e protege seus dados no app web, no iPhone e no Android, de acordo com a LGPD.',
     canonicalPath: '/privacy',
   },
   '/terms': {
-    title: 'Termos de Uso | Recta',
-    description: 'Os termos e condições de uso do Recta, o gerenciador financeiro pessoal e da casa.',
+    title: 'Termos de Uso | Nitivela',
+    description: 'Os termos e condições de uso do Nitivela, o gerenciador financeiro pessoal e da casa.',
     canonicalPath: '/terms',
   },
   '/support': {
-    title: 'Suporte | Recta',
+    title: 'Suporte | Nitivela',
     description:
-      'Tire suas dúvidas sobre o Recta, fale com a gente por e-mail ou na comunidade do Discord.',
+      'Tire suas dúvidas sobre o Nitivela, fale com a gente por e-mail ou na comunidade do Discord.',
     canonicalPath: '/support',
   },
 };
 
 /** /join/:code: shared in chats, so it gets its own card, but it is never indexed. */
 export const JOIN_META: PageMeta = {
-  title: 'Convite para uma casa no Recta',
-  description: 'Você foi convidado para organizar as finanças da casa junto no Recta. Abra o link para entrar.',
+  title: 'Convite para uma casa no Nitivela',
+  description: 'Você foi convidado para organizar as finanças da casa junto no Nitivela. Abra o link para entrar.',
   noindex: true,
 };
 
 const LOGIN_META: PageMeta = {
-  title: 'Entrar | Recta',
+  title: 'Entrar | Nitivela',
   description: HOME_META.description,
   noindex: true,
 };
 
 const APP_META: PageMeta = {
-  title: 'Recta',
+  title: 'Nitivela',
   description: HOME_META.description,
   noindex: true,
 };
@@ -101,7 +102,11 @@ export function applyMetaToHtml(html: string, meta: PageMeta, path: string): str
     ],
   ];
   return swaps.reduce((out, [pattern, replacement]) => {
-    if (!pattern.test(out)) throw new Error(`static page meta: ${pattern} not found in index.html`);
+    if (!pattern.test(out)) {
+      // Sem domínio definido não há canonical no index.html; os demais tags são obrigatórios.
+      if (pattern.source.includes('canonical')) return out;
+      throw new Error(`static page meta: ${pattern} not found in index.html`);
+    }
     return out.replace(pattern, replacement);
   }, html);
 }

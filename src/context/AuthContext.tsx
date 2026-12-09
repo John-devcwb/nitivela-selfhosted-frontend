@@ -48,7 +48,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       authModeRef.current = await discoverAuthMode();
     } catch {
-      return 'firebase';
+      return auth ? 'firebase' : 'local';
     }
     return authModeRef.current;
   }, []);
@@ -76,6 +76,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setCurrentUser(user);
       return { user };
     }
+    if (!auth) throw new Error('Firebase não configurado neste ambiente.');
     const result = await createUserWithEmailAndPassword(auth, email, password);
     await sendEmailVerification(result.user);
     analyticsHelpers.logSignup('email');
@@ -103,6 +104,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setCurrentUser(user);
       return { user };
     }
+    if (!auth) throw new Error('Firebase não configurado neste ambiente.');
     const result = await signInWithEmailAndPassword(auth, email, password);
     analyticsHelpers.logLogin('email');
     // Sincronizar com backend após login
@@ -123,6 +125,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
+    if (!auth) throw new Error('Firebase não configurado neste ambiente.');
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
     analyticsHelpers.logLogin('google');
@@ -145,6 +148,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
+    if (!auth) throw new Error('Firebase não configurado neste ambiente.');
     const provider = new OAuthProvider('apple.com');
     provider.addScope('email');
     provider.addScope('name');
@@ -210,8 +214,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setCurrentUser(null);
       return;
     }
-    // Fazer logout do Firebase
-    await signOut(auth);
+    // Fazer logout do Firebase (se configurado)
+    if (auth) await signOut(auth);
+    setCurrentUser(null);
     
     // Forçar limpeza adicional do React Query após logout
     // Isso garante que nenhum dado fique em cache
@@ -228,7 +233,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     let unsubscribe: (() => void) | undefined;
     resolveAuthMode().then((mode) => {
       if (cancelled) return;
-      if (mode === 'local') {
+      if (mode === 'local' || !auth) {
         const session = getLocalSession();
         setCurrentUser(session ? localUser(session.email) : null);
         setLoading(false);
@@ -249,6 +254,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     let lastSyncedUid: string | null = null;
     let syncTimeout: NodeJS.Timeout | null = null;
     
+    if (!auth) return () => {};
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       if (!isMounted) return;
       

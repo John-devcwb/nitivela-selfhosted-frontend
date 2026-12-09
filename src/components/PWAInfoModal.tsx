@@ -92,7 +92,7 @@ export const PWAInfoModal = ({
         <div className="p-6 space-y-4">
           <p className="text-content-secondary">
             {t.pwaInfoDescription ||
-              "Agora você pode instalar o Recta na tela inicial do seu celular ou computador para acesso rápido e melhor experiência!"}
+              "Agora você pode instalar o Nitivela na tela inicial do seu celular ou computador para acesso rápido e melhor experiência!"}
           </p>
 
           <div className="space-y-3">

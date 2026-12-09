@@ -200,10 +200,10 @@ const LandingPage = () => {
     "@type": "WebPage",
     "name": t.landingSeoTitle,
     "description": t.landingSeoDescription,
-    "url": "https://www.recta.app/",
+    "url": "/",
     "mainEntity": {
       "@type": "SoftwareApplication",
-      "name": "Recta",
+      "name": "Nitivela",
       "applicationCategory": "FinanceApplication"
     }
   };
@@ -239,7 +239,7 @@ const LandingPage = () => {
               onClick={() => analyticsHelpers.logLandingNavClicked('logo')}
             >
               <RectaMark className="h-6 w-auto text-ink dark:text-paper" />
-              <span className="text-xl font-semibold tracking-tight text-ink dark:text-paper">Recta</span>
+              <span className="text-xl font-semibold tracking-tight text-ink dark:text-paper">Nitivela</span>
             </Link>
             <div className="flex items-center gap-3 sm:gap-4">
               {/* Desktop Language Selector */}
@@ -565,7 +565,7 @@ const LandingPage = () => {
           <div>
             <p className="mark-hover flex w-fit items-center gap-2.5 text-paper">
               <RectaMark className="h-5 w-auto text-paper" topColor="#8F7BFF" />
-              <span className="text-lg font-semibold tracking-tight">Recta</span>
+              <span className="text-lg font-semibold tracking-tight">Nitivela</span>
             </p>
             <p className="mt-3 max-w-[34ch] text-sm leading-relaxed">{t.footerTagline}</p>
             <div className="mt-4 max-w-[220px]">

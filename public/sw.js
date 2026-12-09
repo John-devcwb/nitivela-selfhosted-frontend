@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nitivela-v3';
+const CACHE_NAME = 'nitivela-v4';
 const urlsToCache = [
   '/',
   '/index.html'
@@ -32,8 +32,7 @@ const isSensitiveEndpoint = (url) => {
 // Verificar se é um asset estático (pode ser cacheado com segurança)
 const isStaticAsset = (url) => {
   return /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)$/i.test(url) ||
-         url.includes('/assets/') ||
-         url.endsWith('/index.html');
+         url.includes('/assets/');
 };
 
 // Install event - cache resources
@@ -78,6 +77,26 @@ self.addEventListener('fetch', (event) => {
 
   // Skip cross-origin requests
   if (!request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  // Navegação (inclusive rotas SPA como /app/transactions e o start_url do
+  // PWA instalado): rede primeiro; offline, app shell em cache. Sem isto a
+  // janela instalada abre em tela branca/503 em vez do app.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME)
+              .then((cache) => cache.put('/index.html', clone))
+              .catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
     return;
   }
 

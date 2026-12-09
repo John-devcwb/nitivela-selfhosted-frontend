@@ -49,7 +49,7 @@ export interface PaginatedResponse<T> {
 async function getAuthToken(forceRefresh = false): Promise<string | null> {
   const localToken = getLocalToken();
   if (localToken) return localToken;
-  const user = auth.currentUser;
+  const user = auth?.currentUser;
   if (!user) {
     return null;
   }
