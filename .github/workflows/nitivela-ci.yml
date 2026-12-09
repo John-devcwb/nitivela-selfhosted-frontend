@@ -24,5 +24,9 @@ jobs:
           node -p 'process.version'
           npx --no-install esbuild tests/account-balance.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/nitivela-balance.test.cjs
           node --test /tmp/nitivela-balance.test.cjs
+      - name: Financial split regression tests
+        run: |
+          npx --no-install esbuild tests/split-cents.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/nitivela-split.test.cjs
+          node --test /tmp/nitivela-split.test.cjs
       - run: npx --no-install tsc --noEmit
         if: always()
