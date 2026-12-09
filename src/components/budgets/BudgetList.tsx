@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Target } from 'lucide-react';
 import { EmptyState } from '../ui';
 import { Budget } from '../../types';
@@ -14,7 +15,7 @@ interface BudgetListProps {
   baseCurrency: string;
   onEdit: (budget: Budget) => void;
   onDelete: (id: string) => void;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const BudgetList = ({
