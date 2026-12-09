@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   syncAuthRef.current = syncAuth;
 
   const signup = useCallback(async (email: string, password: string, referralCode?: string) => {
-    if (getDiscoveredAuthMode() !== 'firebase') {
+    if (getDiscoveredAuthMode() !== 'firebase' || !auth) {
       throw new Error('Authentication provider unavailable');
     }
     if (isMaintenanceMode()) {
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const login = useCallback(async (email: string, password: string) => {
-    if (getDiscoveredAuthMode() !== 'firebase') {
+    if (getDiscoveredAuthMode() !== 'firebase' || !auth) {
       throw new Error('Authentication provider unavailable');
     }
     if (isMaintenanceMode()) {
@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const loginWithGoogle = useCallback(async (referralCode?: string) => {
-    if (getDiscoveredAuthMode() !== 'firebase') {
+    if (getDiscoveredAuthMode() !== 'firebase' || !auth) {
       throw new Error('Authentication provider unavailable');
     }
     if (isMaintenanceMode()) {
@@ -118,7 +118,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   // Same Firebase provider as the iOS app ("apple.com"), so the account is the same everywhere.
   const loginWithApple = useCallback(async (referralCode?: string) => {
-    if (getDiscoveredAuthMode() !== 'firebase') {
+    if (getDiscoveredAuthMode() !== 'firebase' || !auth) {
       throw new Error('Authentication provider unavailable');
     }
     if (isMaintenanceMode()) {
@@ -186,7 +186,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     
     // Fazer logout do Firebase
     clearLocalToken();
-    if (getDiscoveredAuthMode() === 'firebase') await signOut(auth);
+    if (getDiscoveredAuthMode() === 'firebase' && auth) await signOut(auth);
     setCurrentUser(null);
     
     // Forçar limpeza adicional do React Query após logout
@@ -214,6 +214,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         setLoading(false);
         return;
       }
+      if (!auth) throw new Error('Firebase configuration unavailable');
       unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       if (!isMounted) return;
       
