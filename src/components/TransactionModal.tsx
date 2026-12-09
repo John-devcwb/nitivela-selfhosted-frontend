@@ -7,9 +7,9 @@ import { useCurrencyMask } from '../hooks/useCurrencyMask';
 import { useToastContext } from '../context/ToastContext';
 import { useI18n } from '../context/I18nContext';
 import { useCurrency } from '../context/CurrencyContext';
-import { formatCurrency } from '../utils/format';
+import { toFormDate, formatCurrency } from '../utils/format';
 import { Transaction } from '../types';
-import { createSchemas, TransactionFormData } from '../schemas';
+import { createSchemas, TransactionFormData, TransactionFormInput } from '../schemas';
 import { CategoryType, CategoryName, getCategoriesByType, getCategoryNameFromDisplay, AccountType, TransactionType } from '../lib/enums';
 import { getAvailableBalance } from '../utils/accountBalance';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
@@ -165,7 +165,7 @@ const TransactionModal = ({ transaction, onClose, defaultAccountId, defaultPaid,
     setValue,
     watch,
     control,
-  } = useForm<TransactionFormData>({
+  } = useForm<TransactionFormInput, unknown, TransactionFormData>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       description: '',
@@ -971,7 +971,7 @@ const TransactionModal = ({ transaction, onClose, defaultAccountId, defaultPaid,
                       if (!readOnly) {
                         setIsRecurring(e.target.checked);
                         if (e.target.checked) {
-                          const selectedDate = watch('date') || new Date();
+                          const selectedDate = toFormDate(watch('date')) ?? new Date();
                           setRecurringStartDate(selectedDate);
                           setRecurringNextDueDate(calculateNextDueDate(selectedDate, recurringFrequency));
                         }

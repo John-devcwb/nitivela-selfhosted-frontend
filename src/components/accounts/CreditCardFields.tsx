@@ -2,13 +2,13 @@ import { Controller } from 'react-hook-form';
 import { useI18n } from '../../context/I18nContext';
 import { parseCurrencyValue } from '../../utils/currency';
 import SelectCombobox from '../SelectCombobox';
-import type { AccountFormData } from '../../schemas';
+import type { AccountFormData, AccountFormInput } from '../../schemas';
 import type { Account } from '../../types';
 import type { UseFormReturn } from 'react-hook-form';
 
 interface CreditCardFieldsProps {
   account: Account | null;
-  form: UseFormReturn<AccountFormData>;
+  form: UseFormReturn<AccountFormInput, unknown, AccountFormData>;
   creditLimitMask: { value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void };
   bankAccountsForLinking: Array<{ id: string; name: string; color?: string }>;
   setValue: (name: keyof AccountFormData, value: any, options?: any) => void;

@@ -2,9 +2,9 @@ import { Controller, UseFormRegister, UseFormWatch, UseFormSetValue, Control, Fi
 import { useI18n } from '../../context/I18nContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import type { UseCurrencyMaskReturn } from '../../hooks/useCurrencyMask';
-import { TransactionFormData } from '../../schemas';
+import { TransactionFormInput, TransactionFormData } from '../../schemas';
 import { TransactionType, AccountType } from '../../lib/enums';
-import { formatCurrency } from '../../utils/format';
+import { toFormDate, formatCurrency } from '../../utils/format';
 import { parseCurrencyValue } from '../../utils/currency';
 import { getAvailableBalance } from '../../utils/accountBalance';
 import CategoryCombobox from '../CategoryCombobox';
@@ -12,11 +12,11 @@ import { DatePicker } from '../DatePicker';
 import type { Account } from '../../types';
 
 interface TransactionBasicFieldsProps {
-  control: Control<TransactionFormData>;
-  register: UseFormRegister<TransactionFormData>;
-  watch: UseFormWatch<TransactionFormData>;
-  setValue: UseFormSetValue<TransactionFormData>;
-  errors: FieldErrors<TransactionFormData>;
+  control: Control<TransactionFormInput, unknown, TransactionFormData>;
+  register: UseFormRegister<TransactionFormInput>;
+  watch: UseFormWatch<TransactionFormInput>;
+  setValue: UseFormSetValue<TransactionFormInput>;
+  errors: FieldErrors<TransactionFormInput>;
   transactionType: TransactionType;
   accounts: Account[];
   currencyMask: UseCurrencyMaskReturn;
@@ -175,7 +175,7 @@ export const TransactionBasicFields = ({
           {t.date}
         </label>
         <DatePicker
-          value={watch('date') || new Date()}
+          value={toFormDate(watch('date')) ?? new Date()}
           onChange={(date) => {
             if (!disabled) {
               setValue('date', date || new Date(), { shouldValidate: true, shouldDirty: true });

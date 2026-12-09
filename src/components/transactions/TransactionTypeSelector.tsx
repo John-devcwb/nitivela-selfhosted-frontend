@@ -1,13 +1,13 @@
 import { Controller, Control, FieldErrors } from 'react-hook-form';
 import { useI18n } from '../../context/I18nContext';
 import { AccountType, TransactionType } from '../../lib/enums';
-import { TransactionFormData } from '../../schemas';
+import { TransactionFormInput, TransactionFormData } from '../../schemas';
 import { SegmentedControl } from '../ui';
 import type { Account } from '../../types';
 
 interface TransactionTypeSelectorProps {
-  control: Control<TransactionFormData>;
-  errors: FieldErrors<TransactionFormData>;
+  control: Control<TransactionFormInput, unknown, TransactionFormData>;
+  errors: FieldErrors<TransactionFormInput>;
   accounts: Account[];
   disabled?: boolean;
 }

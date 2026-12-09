@@ -2,14 +2,14 @@ import { Controller, Control, FieldErrors, UseFormWatch } from 'react-hook-form'
 import { AlertCircle } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 import { AccountType } from '../../lib/enums';
-import { TransactionFormData } from '../../schemas';
+import { TransactionFormInput, TransactionFormData } from '../../schemas';
 import SelectCombobox from '../SelectCombobox';
 import type { Account as AccountWithPersonal } from '../../hooks/api/useAccounts';
 
 interface AccountFieldProps {
-  control: Control<TransactionFormData>;
-  watch: UseFormWatch<TransactionFormData>;
-  errors: FieldErrors<TransactionFormData>;
+  control: Control<TransactionFormInput, unknown, TransactionFormData>;
+  watch: UseFormWatch<TransactionFormInput>;
+  errors: FieldErrors<TransactionFormInput>;
   availableAccounts: AccountWithPersonal[];
   isCreditCardContext: boolean;
   hasNoAccountsAvailable: boolean;

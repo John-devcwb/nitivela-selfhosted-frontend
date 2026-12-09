@@ -22,7 +22,7 @@ export const createSchemas = (t: Translations) => {
     description: sanitizeOptionalStringField(500),
     amount: z.number().positive(t.amountMustBePositive).transform((val) => sanitizeNumber(val, 1e15)),
     type: z.nativeEnum(TransactionType, {
-      required_error: t.typeRequired,
+      error: (issue) => issue.input === undefined ? t.typeRequired : undefined,
     }),
     category: sanitizeStringField(100, t.categoryRequired).optional().or(z.literal('')), // Optional for transfers
     date: z.union([z.date(), z.string()]).transform((val: Date | string) => {
@@ -72,7 +72,7 @@ export const createSchemas = (t: Translations) => {
     description: sanitizeStringField(500, t.descriptionRequired),
     amount: z.number().positive(t.amountMustBePositive).transform((val) => sanitizeNumber(val, 1e15)),
     type: z.nativeEnum(TransactionType, {
-      required_error: t.typeRequired,
+      error: (issue) => issue.input === undefined ? t.typeRequired : undefined,
     }),
     category: sanitizeStringField(100, t.categoryRequired),
     frequency: z.enum(['daily', 'weekly', 'biweekly', 'monthly', 'yearly']).transform((val) => {
@@ -101,7 +101,7 @@ export const createSchemas = (t: Translations) => {
     category: sanitizeStringField(100, t.categoryRequired),
     amount: z.number().positive(t.amountMustBePositive).transform((val) => sanitizeNumber(val, 1e15)),
     type: z.nativeEnum(TransactionType, {
-      required_error: t.typeRequired,
+      error: (issue) => issue.input === undefined ? t.typeRequired : undefined,
     }),
     month: z.union([z.date(), z.string()]).transform((val: Date | string) => {
       if (val instanceof Date) return val;
@@ -138,7 +138,7 @@ export const createSchemas = (t: Translations) => {
       z.null(),
       z.undefined(),
     ]).optional().transform((val) => val === null || val === undefined ? undefined : val),
-    linkedAccountId: z.string().uuid().optional().nullable(),
+    linkedAccountId: z.guid().optional().nullable(),
   }).refine((data) => {
     // Se for cartão de crédito e tiver creditLimit definido, deve ser positivo
     if (data.type === AccountType.CREDIT && data.creditLimit !== undefined && data.creditLimit !== null && data.creditLimit <= 0) {
@@ -172,7 +172,7 @@ export const createSchemas = (t: Translations) => {
   // Onboarding Schemas
   const localeSchema = z.object({
     locale: z.enum(['pt-BR', 'en-US', 'es-ES', 'ja-JP', 'ru-RU', 'zh-CN', 'fr-FR', 'ar-SA'], {
-      required_error: t.localeRequired,
+      error: (issue) => issue.input === undefined ? t.localeRequired : undefined,
     }),
   });
 
@@ -182,7 +182,7 @@ export const createSchemas = (t: Translations) => {
 
   const countryCurrencySchema = z.object({
     country: z.string().min(1, t.countryRequired),
-    currency: z.string().min(1, t.currencyRequired) as z.ZodType<CurrencyCode>,
+    currency: z.string().min(1, t.currencyRequired) as z.ZodType<CurrencyCode, string>,
   });
 
   const onboardingAccountSchema = z.object({
@@ -242,3 +242,10 @@ export type CountryCurrencyFormData = z.infer<ReturnType<typeof createSchemas>['
 export type OnboardingAccountFormData = z.infer<ReturnType<typeof createSchemas>['onboardingAccountSchema']>;
 export type OnboardingRecurringFormData = z.infer<ReturnType<typeof createSchemas>['onboardingRecurringSchema']>;
 export type OnboardingBudgetFormData = z.infer<ReturnType<typeof createSchemas>['onboardingBudgetSchema']>;
+export type AccountFormInput = z.input<ReturnType<typeof createSchemas>['accountSchema']>;
+export type BudgetFormInput = z.input<ReturnType<typeof createSchemas>['budgetSchema']>;
+export type TransactionFormInput = z.input<ReturnType<typeof createSchemas>['transactionSchema']>;
+export type RecurringTransactionFormInput = z.input<ReturnType<typeof createSchemas>['recurringTransactionSchema']>;
+export type SavingsGoalFormInput = z.input<ReturnType<typeof createSchemas>['savingsGoalSchema']>;
+export type CountryCurrencyFormInput = z.input<ReturnType<typeof createSchemas>['countryCurrencySchema']>;
+export type OnboardingAccountFormInput = z.input<ReturnType<typeof createSchemas>['onboardingAccountSchema']>;

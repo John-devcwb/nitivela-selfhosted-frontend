@@ -10,14 +10,14 @@ import { useI18n } from '../context/I18nContext';
 import { useToastContext } from '../context/ToastContext';
 import { useCommandMenu } from '../context/CommandMenuContext';
 import { useCurrencyMask } from '../hooks/useCurrencyMask';
-import { formatCurrency, formatDate } from '../utils/format';
+import { toFormDate, formatCurrency, formatDate } from '../utils/format';
 import { parseCurrencyValue } from '../utils/currency';
 import { Plus, Target, X, Link2 } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import { SavingsGoalsActionsMenu } from '../components/SavingsGoalsActionsMenu';
 import { SavingsGoal, Account } from '../types';
 import { differenceInDays } from 'date-fns';
-import { createSchemas, SavingsGoalFormData } from '../schemas';
+import { createSchemas, SavingsGoalFormData, SavingsGoalFormInput } from '../schemas';
 import { PageHeader } from '../components/PageHeader';
 import { PageButton } from '../components/PageButton';
 import { SavingsGoalsSkeleton } from '../components/PageSkeletons';
@@ -104,7 +104,7 @@ const SavingsGoals = () => {
     watch,
     setValue,
     control,
-  } = useForm<SavingsGoalFormData>({
+  } = useForm<SavingsGoalFormInput, unknown, SavingsGoalFormData>({
     resolver: zodResolver(savingsGoalSchema),
     defaultValues: {
       name: '',
@@ -538,7 +538,7 @@ const SavingsGoals = () => {
                   {t.targetDate}
                 </label>
                 <DatePicker
-                  value={watch('targetDate') || undefined}
+                  value={toFormDate(watchedTargetDate)}
                   onChange={(date) => {
                     setValue('targetDate', date || undefined, { shouldValidate: true, shouldDirty: true });
                   }}

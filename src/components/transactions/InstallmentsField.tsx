@@ -1,10 +1,10 @@
 import { UseFormRegister, FieldErrors } from 'react-hook-form';
 import { useI18n } from '../../context/I18nContext';
-import { TransactionFormData } from '../../schemas';
+import { TransactionFormInput } from '../../schemas';
 
 interface InstallmentsFieldProps {
-  register: UseFormRegister<TransactionFormData>;
-  errors: FieldErrors<TransactionFormData>;
+  register: UseFormRegister<TransactionFormInput>;
+  errors: FieldErrors<TransactionFormInput>;
   disabled?: boolean;
 }
 

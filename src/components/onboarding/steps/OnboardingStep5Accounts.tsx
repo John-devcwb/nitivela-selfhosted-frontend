@@ -8,11 +8,11 @@ import { getDisplayBalance } from '../../../utils/accountBalance';
 import { AccountType } from '../../../lib/enums';
 import SelectCombobox from '../../SelectCombobox';
 import { Switch } from '../../ui/Switch';
-import { OnboardingAccountFormData } from '../../../schemas';
+import { OnboardingAccountFormData, OnboardingAccountFormInput } from '../../../schemas';
 import { Account } from '../../../types';
 
 interface OnboardingStep5AccountsProps {
-  accountForm: ReturnType<typeof useForm<OnboardingAccountFormData>>;
+  accountForm: ReturnType<typeof useForm<OnboardingAccountFormInput, unknown, OnboardingAccountFormData>>;
   accountCurrencyMask: ReturnType<typeof useCurrencyMask>;
   creditLimitCurrencyMask: ReturnType<typeof useCurrencyMask>;
   accounts: Account[];

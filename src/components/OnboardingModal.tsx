@@ -20,7 +20,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { COUNTRIES, COUNTRY_CURRENCY_MAP, LANGUAGES } from '../utils/onboardingData';
 import { getCategoriesByType, getCategoryDisplayName, CategoryType } from '../lib/enums';
-import { createSchemas, LocaleFormData, NameFormData, CountryCurrencyFormData, OnboardingAccountFormData, OnboardingRecurringFormData, OnboardingBudgetFormData } from '../schemas';
+import { createSchemas, LocaleFormData, NameFormData, CountryCurrencyFormData, CountryCurrencyFormInput, OnboardingAccountFormData, OnboardingAccountFormInput, OnboardingRecurringFormData, OnboardingBudgetFormData } from '../schemas';
 import { getAccountTypeLabel as getAccountTypeLabelHelper } from '../constants/accountTypes';
 import { AccountType, TransactionType } from '../lib/enums';
 import {
@@ -137,7 +137,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
     defaultValues: { locale: 'pt-BR' },
   });
   
-  const countryForm = useForm<CountryCurrencyFormData>({
+  const countryForm = useForm<CountryCurrencyFormInput, unknown, CountryCurrencyFormData>({
     resolver: zodResolver(countryCurrencySchema),
     defaultValues: { country: 'BR', currency: 'BRL' },
   });
@@ -147,7 +147,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
     defaultValues: { displayName: '' },
   });
   
-  const accountForm = useForm<OnboardingAccountFormData>({
+  const accountForm = useForm<OnboardingAccountFormInput, unknown, OnboardingAccountFormData>({
     resolver: zodResolver(onboardingAccountSchema),
     defaultValues: { accountName: '', accountType: AccountType.CHECKING, balance: 0, creditLimit: undefined, dueDay: undefined },
   });

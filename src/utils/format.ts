@@ -105,3 +105,10 @@ export const parseDateFromAPI = (dateString: string | Date): Date => {
   return new Date(year, month - 1, day);
 };
 
+
+/** Resolve the date inputs accepted by form schemas for a date picker. */
+export const toFormDate = (value: Date | string | undefined): Date | undefined => {
+  if (!value) return undefined;
+  const date = typeof value === 'string' ? new Date(value) : value;
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};

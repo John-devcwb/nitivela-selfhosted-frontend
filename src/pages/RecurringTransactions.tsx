@@ -10,13 +10,13 @@ import { useCommandMenu } from '../context/CommandMenuContext';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { useCurrencyMask } from '../hooks/useCurrencyMask';
-import { formatDate } from '../utils/format';
+import { toFormDate, formatDate } from '../utils/format';
 import { parseCurrencyValue } from '../utils/currency';
 import { Plus, Info, X } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import { RecurringTransactionsActionsMenu } from '../components/RecurringTransactionsActionsMenu';
 import { RecurringTransaction } from '../types';
-import { createSchemas, RecurringTransactionFormData } from '../schemas';
+import { createSchemas, RecurringTransactionFormData, RecurringTransactionFormInput } from '../schemas';
 import { useCurrency } from '../context/CurrencyContext';
 import { useI18n } from '../context/I18nContext';
 import CategoryCombobox from '../components/CategoryCombobox';
@@ -103,7 +103,7 @@ const RecurringTransactions = () => {
     reset,
     watch,
     setValue,
-  } = useForm<RecurringTransactionFormData>({
+  } = useForm<RecurringTransactionFormInput, unknown, RecurringTransactionFormData>({
     resolver: zodResolver(recurringTransactionSchema),
     defaultValues: {
       description: '',
@@ -550,7 +550,7 @@ const RecurringTransactions = () => {
                   {t.startDate}
                 </label>
                 <DatePicker
-                  value={watch('startDate') || new Date()}
+                  value={toFormDate(watch('startDate')) ?? new Date()}
                   onChange={(date) => {
                     setValue('startDate', date || new Date(), { shouldValidate: true, shouldDirty: true });
                   }}
@@ -573,12 +573,12 @@ const RecurringTransactions = () => {
                   {t.endDate}
                 </label>
                 <DatePicker
-                  value={watch('endDate') || undefined}
+                  value={toFormDate(watch('endDate'))}
                   onChange={(date) => {
                     setValue('endDate', date || undefined, { shouldValidate: true, shouldDirty: true });
                   }}
                   placeholder={t.endDate}
-                  minDate={watch('startDate') || undefined}
+                  minDate={toFormDate(watch('startDate'))}
                 />
                 <input
                   type="hidden"
@@ -591,12 +591,12 @@ const RecurringTransactions = () => {
                   {t.nextDueDate}
                 </label>
                 <DatePicker
-                  value={watch('nextDueDate') || new Date()}
+                  value={toFormDate(watch('nextDueDate')) ?? new Date()}
                   onChange={(date) => {
                     setValue('nextDueDate', date || new Date(), { shouldValidate: true, shouldDirty: true });
                   }}
                   placeholder={t.nextDueDate}
-                  minDate={watch('startDate') || undefined}
+                  minDate={toFormDate(watch('startDate'))}
                   className={errors.nextDueDate ? 'border-negative/60' : ''}
                 />
                 <input

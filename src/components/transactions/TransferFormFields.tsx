@@ -1,15 +1,15 @@
 import { Controller, Control, UseFormWatch, UseFormSetValue, FieldErrors } from 'react-hook-form';
 import { useI18n } from '../../context/I18nContext';
 import { AccountType } from '../../lib/enums';
-import { TransactionFormData } from '../../schemas';
+import { TransactionFormInput, TransactionFormData } from '../../schemas';
 import SelectCombobox from '../SelectCombobox';
 import type { Account } from '../../types';
 
 interface TransferFormFieldsProps {
-  control: Control<TransactionFormData>;
-  watch: UseFormWatch<TransactionFormData>;
-  setValue: UseFormSetValue<TransactionFormData>;
-  errors: FieldErrors<TransactionFormData>;
+  control: Control<TransactionFormInput, unknown, TransactionFormData>;
+  watch: UseFormWatch<TransactionFormInput>;
+  setValue: UseFormSetValue<TransactionFormInput>;
+  errors: FieldErrors<TransactionFormInput>;
   accounts: Account[];
   disabled?: boolean;
 }

@@ -8,13 +8,13 @@ import { getDisplayBalance } from '../../utils/accountBalance';
 import { parseCurrencyValue } from '../../utils/currency';
 import SelectCombobox from '../SelectCombobox';
 import { Switch } from '../ui/Switch';
-import type { AccountFormData } from '../../schemas';
+import type { AccountFormData, AccountFormInput } from '../../schemas';
 import type { Account } from '../../types';
 import type { UseFormReturn } from 'react-hook-form';
 
 interface AccountBasicFieldsProps {
   account: Account | null;
-  form: UseFormReturn<AccountFormData>;
+  form: UseFormReturn<AccountFormInput, unknown, AccountFormData>;
   currencyMask: { value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; setValue: (value: number) => void };
   accountTypeOptions: Array<{ value: string; label: string }>;
   defaultType: AccountType;

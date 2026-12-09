@@ -1,3 +1,4 @@
+import { toFormDate } from '../utils/format';
 import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm, useWatch } from 'react-hook-form';
@@ -9,7 +10,7 @@ import { useI18n } from '../context/I18nContext';
 import { parseCurrencyValue } from '../utils/currency';
 import { Budget } from '../types';
 import { startOfMonth } from 'date-fns';
-import { createSchemas, BudgetFormData } from '../schemas';
+import { createSchemas, BudgetFormData, BudgetFormInput } from '../schemas';
 import SelectCombobox from './SelectCombobox';
 import { getMergedCategories } from '../utils/categories';
 import { toCategoryName, TransactionType, CustomCategoryInfo as EnumCustomCategoryInfo, CategoryType } from '../lib/enums';
@@ -41,7 +42,7 @@ export const BudgetModal = ({
     reset,
     control,
     setValue,
-  } = useForm<BudgetFormData>({
+  } = useForm<BudgetFormInput, unknown, BudgetFormData>({
     resolver: zodResolver(budgetSchema),
     defaultValues: {
       category: '',
@@ -272,7 +273,7 @@ export const BudgetModal = ({
               {t.month}
             </label>
             <DatePicker
-              value={watchedMonth || new Date()}
+              value={toFormDate(watchedMonth) ?? new Date()}
               onChange={(date) => {
                 if (date) {
                   // Always use the first day of the selected month

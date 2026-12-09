@@ -7,7 +7,7 @@ import { useI18n } from '../context/I18nContext';
 import { useToastContext } from '../context/ToastContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useCurrencyMask } from '../hooks/useCurrencyMask';
-import { createSchemas, AccountFormData } from '../schemas';
+import { createSchemas, AccountFormData, AccountFormInput } from '../schemas';
 import { Account } from '../types';
 import { AccountType } from '../lib/enums';
 import { getAccountTypeLabel } from '../constants/accountTypes';
@@ -103,7 +103,7 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
     }));
   }, [t]);
 
-  const form = useForm<AccountFormData>({
+  const form = useForm<AccountFormInput, unknown, AccountFormData>({
     resolver: zodResolver(accountSchema),
     defaultValues: {
       name: '',
