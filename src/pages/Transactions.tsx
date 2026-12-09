@@ -260,7 +260,7 @@ const Transactions = () => {
           })) : undefined,
         };
       })
-      .filter((t): t is Transaction => t !== null);
+      .filter((t): t is NonNullable<typeof t> => t !== null);
   }, [transactionsData, customCategories, translations]);
   
   const loading = transactionsLoading;
