@@ -17,7 +17,10 @@ export { AccountType };
 /**
  * Get translated label for account type
  */
-export const getAccountTypeLabel = (type: AccountType, t: Record<string, string>): string => {
+export const getAccountTypeLabel = (
+  type: AccountType,
+  t: Partial<Record<'checkingAccount' | 'savingsAccount' | 'creditCard' | 'cashAccount' | 'investmentAccount', string>>,
+): string => {
   const labels: Record<AccountType, string> = {
     [ACCOUNT_TYPES.CHECKING]: t.checkingAccount || 'Conta Corrente',
     [ACCOUNT_TYPES.SAVINGS]: t.savingsAccount || 'Conta Poupança',
