@@ -58,6 +58,7 @@ const CreditCards = () => {
     updateTransaction,
   } = useTransactions();
   const { t, locale } = useI18n();
+  const translations = t;
   const { baseCurrency } = useCurrency();
   const { success, error: showError } = useToastContext();
   const { householdId } = useDefaultHousehold();
@@ -182,7 +183,7 @@ const CreditCards = () => {
         description: t.description,
         amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
         type: transactionType,
-        category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, t as Record<string, string>) : '',
+        category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, translations) : '',
         date: parsedDate,
         paid: t.paid,
         accountId: t.accountId,
@@ -193,7 +194,7 @@ const CreditCards = () => {
         totalInstallments: t.totalInstallments,
       };
     };
-  }, []);
+  }, [translations]);
 
   // Use invoice transactions from backend
   // Convert backend format to frontend format
