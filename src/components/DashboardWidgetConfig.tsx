@@ -140,6 +140,11 @@ const WidgetPreview = ({ widgetId, t }: { widgetId: WidgetId; t: any }) => {
           forecast={mockData.forecast}
           balanceEvolution={mockData.balanceEvolution}
           monthlyComparison={mockData.monthlyComparison}
+          canGoBack={false}
+          canGoForward={false}
+          onPreviousMonths={() => {}}
+          onNextMonths={() => {}}
+          onResetToCurrent={() => {}}
           incomeChange={mockData.incomeChange}
           expenseChange={mockData.expenseChange}
           balanceChange={mockData.balanceChange}
