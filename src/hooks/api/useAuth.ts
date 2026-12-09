@@ -24,8 +24,8 @@ export interface Household {
  * Get current authenticated user
  */
 export function useAuthUser() {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { currentUser, localIdentity } = useAuth();
+  const isAuthenticated = !!(currentUser || localIdentity);
   
   return useQuery({
     queryKey: ['auth', 'me'],
