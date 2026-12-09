@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { WidgetId } from '../../types';
 import {
   CreditCardsWidget,
@@ -45,7 +46,7 @@ interface DashboardWidgetsRendererProps {
   totalIncome: number;
   totalExpense: number;
   categoryData?: any;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const DashboardWidgetsRenderer = ({
