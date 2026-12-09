@@ -136,7 +136,7 @@ const CreditCards = () => {
   }, [locale]);
 
   const creditCards = useMemo(() => {
-    return accounts.filter((account) => account.type === AccountType.CREDIT || account.type === "CREDIT");
+    return accounts.filter((account) => account.type === AccountType.CREDIT);
   }, [accounts]);
 
   // Selecionar o primeiro cartão se nenhum estiver selecionado
@@ -963,7 +963,7 @@ const CreditCards = () => {
                     options={[
                       { value: '', label: t.selectAccount },
                       ...accounts
-                        .filter((acc) => acc.type !== AccountType.CREDIT && acc.type !== "CREDIT")
+                        .filter((acc) => acc.type !== AccountType.CREDIT)
                         .map((acc) => ({
                           value: acc.id || '',
                           label: acc.name
