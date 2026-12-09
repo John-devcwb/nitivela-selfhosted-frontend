@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { Translations } from '../../context/I18nContext';
 import { CalendarClock, type LucideIcon } from 'lucide-react';
 import type { RecurringProjection } from '../../hooks/api/useRecurringTransactions';
 import { getCategoryColor, getCategoryDisplayName, type CustomCategoryInfo } from '../../lib/enums';
@@ -11,7 +12,7 @@ interface ProjectedTransactionItemProps {
   customCategories?: Array<{ id: string; name: string; icon?: string | null }>;
   getCategoryIcon: (categoryName: string | undefined, customCategories?: Array<{ id: string; name: string; icon?: string | null }>) => React.ComponentType<any>;
   onOpen: (projection: RecurringProjection) => void;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 /**
@@ -30,7 +31,7 @@ export const ProjectedTransactionItem = ({
 }: ProjectedTransactionItemProps) => {
   const IconComponent = getCategoryIcon(projection.categoryName, customCategories);
   const color = getCategoryColor(projection.categoryName || '', customCategories as CustomCategoryInfo[] | undefined);
-  const categoryDisplay = getCategoryDisplayName(projection.categoryName, t, customCategories);
+  const categoryDisplay = getCategoryDisplayName(projection.categoryName, t as unknown as Record<string, string>, customCategories);
   const accountName = projection.account?.name ?? accounts.find((a) => a.id === projection.accountId)?.name;
   const title = projection.description || t.noDescription || '';
   const signedAmount = projection.type === 'INCOME' ? projection.amount : -projection.amount;
