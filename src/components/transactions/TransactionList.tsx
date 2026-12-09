@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Transaction } from '../../types';
 import { formatDate, parseDateFromAPI } from '../../utils/format';
 import { TransactionItem } from './TransactionItem';
@@ -33,7 +34,7 @@ interface TransactionListProps {
   totalCount?: number;
   currentCount: number;
   onLoadMore: () => Promise<void>;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 const formatDateHeader = (date: Date | string): string => {
