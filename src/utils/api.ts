@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { auth } from '../config/firebase';
-import { getLocalToken, getDiscoveredAuthMode } from './localAuth';
+import { getLocalToken, getDiscoveredAuthMode, invalidateLocalSession } from './localAuth';
 
 // Get API base URL from environment variable or default to localhost
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
@@ -102,6 +102,12 @@ axiosInstance.interceptors.response.use(
     return response;
   },
   (error: AxiosError) => {
+    if (error.response?.status === 401 && getDiscoveredAuthMode() === 'local') {
+      const authorization = error.config?.headers.get('Authorization');
+      if (typeof authorization === 'string' && authorization.startsWith('Bearer ')) {
+        invalidateLocalSession(authorization.slice(7));
+      }
+    }
     const formatValidationDetails = (details: unknown): string | undefined => {
       if (!details || typeof details !== 'object') return undefined;
       const entries = Object.entries(details as Record<string, unknown>);
