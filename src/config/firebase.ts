@@ -20,8 +20,9 @@ const firebaseConfig: FirebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app: FirebaseApp = initializeApp(firebaseConfig);
-export const auth: Auth = getAuth(app);
+const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
+const app: FirebaseApp | null = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth: Auth | null = app ? getAuth(app) : null;
 
 // Helper para verificar se está em localhost
 const isLocalhost = () => {
@@ -33,12 +34,12 @@ const isLocalhost = () => {
 
 // Inicializar Analytics apenas no cliente e se não estiver em localhost
 let analytics: Analytics | null = null;
-if (typeof window !== 'undefined' && !isLocalhost()) {
+if (app && typeof window !== 'undefined' && !isLocalhost()) {
   isSupported().then((supported) => {
     if (supported) {
       analytics = getAnalytics(app);
     }
-  });
+  }).catch(() => { analytics = null; });
 }
 
 export { analytics };
