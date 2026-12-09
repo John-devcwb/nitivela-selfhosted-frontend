@@ -18,6 +18,7 @@ import { isNetworkError } from '../utils/api';
 import { queryClient } from '../lib/queryClient';
 import { clearUserFromLocalStorage } from '../hooks/api/useUsers';
 import { clearHouseholdFromLocalStorage } from '../utils/householdStorage';
+import { authenticateLocal, clearLocalToken, discoverAuthMode, getLocalSession, getLocalToken } from '../utils/localAuth';
 
 /**
  * Verificar se está em período de manutenção
@@ -41,12 +42,39 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const syncAuth = useSyncAuth();
+  const authModeRef = useRef<'local' | 'firebase' | null>(null);
+  const resolveAuthMode = useCallback(async (): Promise<'local' | 'firebase'> => {
+    if (authModeRef.current) return authModeRef.current;
+    try {
+      authModeRef.current = await discoverAuthMode();
+    } catch {
+      return 'firebase';
+    }
+    return authModeRef.current;
+  }, []);
+  const localUser = useCallback((email: string): User => {
+    const session = getLocalSession();
+    return {
+      uid: session?.uid ?? 'local',
+      email,
+      displayName: null,
+      emailVerified: true,
+      providerData: [],
+      getIdToken: async () => getLocalToken() ?? '',
+    } as unknown as User;
+  }, []);
   const syncAuthRef = useRef(syncAuth);
   syncAuthRef.current = syncAuth;
 
   const signup = useCallback(async (email: string, password: string, referralCode?: string) => {
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+    }
+    if ((await resolveAuthMode()) === 'local') {
+      await authenticateLocal('register', email, password);
+      const user = localUser(email);
+      setCurrentUser(user);
+      return { user };
     }
     const result = await createUserWithEmailAndPassword(auth, email, password);
     await sendEmailVerification(result.user);
@@ -63,11 +91,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
     }
     return result;
-  }, [syncAuth]);
+  }, [syncAuth, resolveAuthMode, localUser]);
 
   const login = useCallback(async (email: string, password: string) => {
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+    }
+    if ((await resolveAuthMode()) === 'local') {
+      await authenticateLocal('login', email, password);
+      const user = localUser(email);
+      setCurrentUser(user);
+      return { user };
     }
     const result = await signInWithEmailAndPassword(auth, email, password);
     analyticsHelpers.logLogin('email');
@@ -83,7 +117,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
     }
     return result;
-  }, [syncAuth]);
+  }, [syncAuth, resolveAuthMode, localUser]);
 
   const loginWithGoogle = useCallback(async (referralCode?: string) => {
     if (isMaintenanceMode()) {
@@ -171,6 +205,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
     }
     
+    if (getLocalToken()) {
+      clearLocalToken();
+      setCurrentUser(null);
+      return;
+    }
     // Fazer logout do Firebase
     await signOut(auth);
     
@@ -185,6 +224,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    resolveAuthMode().then((mode) => {
+      if (cancelled) return;
+      if (mode === 'local') {
+        const session = getLocalSession();
+        setCurrentUser(session ? localUser(session.email) : null);
+        setLoading(false);
+        return;
+      }
+      unsubscribe = startFirebaseListener();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const startFirebaseListener = () => {
     let isMounted = true;
     let syncInProgress = false;
     let lastSyncedUid: string | null = null;
@@ -267,7 +326,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       unsubscribe();
     };
-  }, []); // Remover syncAuth da dependência para evitar loops
+  };
 
   const value: AuthContextType = useMemo(() => ({
     currentUser,
