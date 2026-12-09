@@ -28,7 +28,7 @@ const Login = () => {
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const { login, signup, loginWithGoogle, loginWithApple } = useAuth();
+  const { login, signup, loginWithGoogle, loginWithApple, authMode, loginLocal } = useAuth();
   const { loginSchema } = createSchemas(t);
 
   const isObviousFakeEmail = (email: string) => {
@@ -75,14 +75,16 @@ const Login = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
+      if (authMode === 'local') {
+        await loginLocal(isLogin ? 'login' : 'register', data.email, data.password);
+      } else if (isLogin) {
         await login(data.email, data.password);
       } else {
         await signup(data.email, data.password, referralCode);
       }
       navigate(postLoginPath());
     } catch (err: any) {
-      setError(sanitizeFirebaseError(err) || t.loginError);
+      setError(authMode === 'local' ? t.loginError : sanitizeFirebaseError(err) || t.loginError);
     } finally {
       setLoading(false);
     }
@@ -177,7 +179,7 @@ const Login = () => {
               </>
             ) : (
               <>
-                {t.loginSignupWithGoogle}{' '}
+                {authMode === 'firebase' ? t.loginSignupWithGoogle : t.loginOr}{' '}
                 <button
                   onClick={toggleMode}
                   className="font-semibold text-brand hover:opacity-75"
@@ -196,7 +198,7 @@ const Login = () => {
           )}
 
           {/* Social login: Apple first, then Google */}
-          <div className="space-y-3">
+          {authMode === 'firebase' && <div className="space-y-3">
             {APPLE_SIGNIN_ENABLED && (
             <button
               type="button"
@@ -236,7 +238,7 @@ const Login = () => {
               </svg>
               <span className="ml-2">{t.continueWithGoogle}</span>
             </button>
-          </div>
+          </div>}
 
           {/* Email/Password Form */}
           <div className="relative">
@@ -299,7 +301,7 @@ const Login = () => {
             <div>
               <button
                 type="submit"
-                disabled={loading || isSubmitting}
+                disabled={!authMode || loading || isSubmitting}
                 className="w-full flex items-center justify-center h-12 px-4 text-base font-semibold rounded-xl text-white bg-brand-fill hover:bg-brand-fill-hover active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-[background-color,transform] duration-150"
               >
                 {loading || isSubmitting ? t.loading : isLogin ? t.loginButton : t.signupButton}
