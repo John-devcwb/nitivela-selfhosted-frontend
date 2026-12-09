@@ -17,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { ExpensesByCategoryWidget, IncomeByCategoryWidget } from '../components/widgets';
 import { MonthlyComparison, Transaction } from '../types';
 import { TransactionType, CategoryName, getCategoryDisplayName, getCategoriesByType, CategoryType } from '../lib/enums';
-import { useAllTransactions } from '../hooks/api/useTransactions';
+import { useAllTransactions, type Transaction as ApiTransaction } from '../hooks/api/useTransactions';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCategories } from '../hooks/api/useCategories';
 import { PageHeader } from '../components/PageHeader';
@@ -98,7 +98,7 @@ const Reports = () => {
   }, [t, custom]);
 
   // Função auxiliar para converter transações do backend
-  const convertTransactions = useCallback((data: Transaction[] | undefined) => {
+  const convertTransactions = useCallback((data: ApiTransaction[] | undefined) => {
     if (!data || data.length === 0) return [];
     
     return data
