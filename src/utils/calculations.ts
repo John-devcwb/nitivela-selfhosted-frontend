@@ -15,7 +15,7 @@ export const getTotalIncome = (transactions: Transaction[] | undefined): number 
     return 0;
   }
   return transactions
-    .filter(t => t.type === TransactionType.INCOME)
+    .filter(t => t.type === TransactionType.INCOME && !isInvoicePayment(t))
     .reduce((sum, t) => sum + (t.amount || 0), 0);
 };
 
@@ -23,8 +23,10 @@ export const getTotalExpense = (transactions: Transaction[] | undefined): number
   if (!transactions || !Array.isArray(transactions)) {
     return 0;
   }
+  // Competência: card purchases count on purchase date; invoice payment
+  // (transfer, or legacy EXPENSE with the marker) never counts again.
   return transactions
-    .filter(t => t.type === TransactionType.EXPENSE)
+    .filter(t => t.type === TransactionType.EXPENSE && !isInvoicePayment(t))
     .reduce((sum, t) => sum + (t.amount || 0), 0);
 };
 
@@ -60,7 +62,10 @@ export const getTransactionsByCategory = (transactions: Transaction[] | undefine
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) {
       return;
     }
-    
+    if (isInvoicePayment(t)) {
+      return;
+    }
+
     const category = t.category || 'Sem categoria';
     if (!categoryMap[category]) {
       categoryMap[category] = { receita: 0, despesa: 0 };

@@ -3,7 +3,7 @@ import { useTransactions } from '../../context/TransactionsContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useI18n } from '../../context/I18nContext';
 import { formatCurrency } from '../../utils/format';
-import { getTransactionsByMonth, getTotalIncome, getTotalExpense, getLiquidatedTransactions } from '../../utils/calculations';
+import { getTransactionsByMonth, getTotalIncome, getTotalExpense, getLiquidatedTransactions, isInvoicePayment } from '../../utils/calculations';
 import { format, eachDayOfInterval, startOfMonth, endOfMonth, isSameDay } from 'date-fns';
 import { TransactionType, AccountType } from '../../lib/enums';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -26,7 +26,10 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
     const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
     
     const monthTransactions = getTransactionsByMonth(transactions, selectedMonth);
+    // Cash flow (caixa): card purchases do not move bank balance, the invoice
+    // payment does — keep it even though it is now a TRANSFER.
     const liquidated = getLiquidatedTransactions(monthTransactions).filter(t => {
+      if (isInvoicePayment(t)) return true;
       if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       if (!t.accountId) return true;
       const account = accounts.find(a => a.id === t.accountId);
@@ -35,8 +38,10 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
     });
 
     // Calcular saldo inicial do mês (saldo atual - transações do mês)
+    const invoicePayments = (list: typeof liquidated) =>
+      list.filter(isInvoicePayment).reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
     const monthIncome = getTotalIncome(liquidated);
-    const monthExpense = getTotalExpense(liquidated);
+    const monthExpense = getTotalExpense(liquidated) + invoicePayments(liquidated);
     const monthBalance = monthIncome - monthExpense;
     const initialBalance = totalAvailableBalance - monthBalance;
 
@@ -50,7 +55,7 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
       });
 
       const dayIncome = getTotalIncome(dayTransactions);
-      const dayExpense = getTotalExpense(dayTransactions);
+      const dayExpense = getTotalExpense(dayTransactions) + invoicePayments(dayTransactions);
       runningBalance = runningBalance + dayIncome - dayExpense;
 
       dailyFlow.push({
