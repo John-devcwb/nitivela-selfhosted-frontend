@@ -11,7 +11,7 @@ import {
   sendEmailVerification
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
-import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken } from '../utils/localAuth';
+import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken, authenticateLocal, fetchLocalIdentity, getLocalToken, type LocalIdentity } from '../utils/localAuth';
 import { AuthContextType } from '../types';
 import { analyticsHelpers } from '../utils/analytics';
 import { useSyncAuth } from '../hooks/api/useAuth';
@@ -30,9 +30,14 @@ const isMaintenanceMode = (): boolean => {
   return maintenanceFlag === 'true' || maintenanceFlag === true;
 };
 
-const AuthContext = createContext<AuthContextType>({} as AuthContextType);
+type ExtendedAuthContext = AuthContextType & {
+  localIdentity: LocalIdentity | null;
+  authMode: 'local' | 'firebase' | null;
+  loginLocal: (action: 'login' | 'register', email: string, password: string) => Promise<LocalIdentity>;
+};
+const AuthContext = createContext<ExtendedAuthContext>({} as ExtendedAuthContext);
 
-export const useAuth = (): AuthContextType => useContext(AuthContext);
+export const useAuth = (): ExtendedAuthContext => useContext(AuthContext);
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -40,10 +45,28 @@ interface AuthProviderProps {
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [localIdentity, setLocalIdentity] = useState<LocalIdentity | null>(null);
+  const [authMode, setAuthMode] = useState<'local' | 'firebase' | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const syncAuth = useSyncAuth();
   const syncAuthRef = useRef(syncAuth);
   syncAuthRef.current = syncAuth;
+
+  const loginLocal = useCallback(async (action: 'login' | 'register', email: string, password: string) => {
+    if (isMaintenanceMode()) throw new Error('Application in maintenance');
+    if (getDiscoveredAuthMode() !== 'local') throw new Error('Local authentication unavailable');
+    setLocalIdentity(null);
+    clearLocalToken();
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    clearUserFromLocalStorage();
+    clearHouseholdFromLocalStorage();
+    const sessionToken = await authenticateLocal(action, email, password);
+    const identity = await fetchLocalIdentity();
+    if (getLocalToken() !== sessionToken) throw new Error('Local session changed');
+    setLocalIdentity(identity);
+    return identity;
+  }, []);
 
   const signup = useCallback(async (email: string, password: string, referralCode?: string) => {
     if (getDiscoveredAuthMode() !== 'firebase' || !auth) {
@@ -139,6 +162,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const logout = useCallback(async () => {
+    clearLocalToken();
+    setLocalIdentity(null);
     analyticsHelpers.logLogout();
     
     // Limpar cache do React Query PRIMEIRO (antes de limpar storage)
@@ -209,6 +234,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const initialize = async () => {
       const mode = await discoverAuthMode();
       if (!isMounted) return;
+      setAuthMode(mode);
       if (mode === 'local') {
         setCurrentUser(null);
         setLoading(false);
@@ -301,14 +327,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     };
   }, []); // Remover syncAuth da dependência para evitar loops
 
-  const value: AuthContextType = useMemo(() => ({
+  const value: ExtendedAuthContext = useMemo(() => ({
+    localIdentity,
+    authMode,
+    loginLocal,
     currentUser,
     signup,
     login,
     loginWithGoogle,
     loginWithApple,
     logout,
-  }), [currentUser, signup, login, loginWithGoogle, loginWithApple, logout]);
+  }), [localIdentity, authMode, loginLocal, currentUser, signup, login, loginWithGoogle, loginWithApple, logout]);
 
   return (
     <AuthContext.Provider value={value}>
