@@ -59,26 +59,16 @@ export const SplitTransactionForm = ({
 
     if (activeMembers.length === 0) return;
 
-    const amountPerPerson = transactionAmount / activeMembers.length;
-    const roundedAmount = Math.round(amountPerPerson * 100) / 100;
-
+    const totalCents = Math.round(transactionAmount * 100);
+    const baseCents = Math.floor(totalCents / activeMembers.length);
+    const extraCents = totalCents % activeMembers.length;
     const newSplits = activeMembers.map((member: HouseholdMember, index: number) => {
       const existingSplit = splits.find(s => s.userId === member.userId);
       const isCurrentUserMember = member.userId === (authUser?.id || currentUser?.uid);
-      const defaultAccountId = existingSplit?.accountId || getDefaultAccountIdForMember(member.userId, isCurrentUserMember);
-      
-      if (index === activeMembers.length - 1) {
-        const totalSoFar = roundedAmount * (activeMembers.length - 1);
-        return {
-          userId: member.userId,
-          amount: Math.round((transactionAmount - totalSoFar) * 100) / 100,
-          accountId: defaultAccountId,
-        };
-      }
       return {
         userId: member.userId,
-        amount: roundedAmount,
-        accountId: defaultAccountId,
+        amount: (baseCents + (index < extraCents ? 1 : 0)) / 100,
+        accountId: existingSplit?.accountId || getDefaultAccountIdForMember(member.userId, isCurrentUserMember),
       };
     });
 
@@ -190,27 +180,20 @@ export const SplitTransactionForm = ({
                         const newSplits = [...splits];
                         newSplits[index] = { ...split, amount: roundedAmount };
                         
-                        const remaining = transactionAmount - roundedAmount;
-                        const otherSplits = newSplits.filter((_, i) => i !== index);
-                        
-                        if (otherSplits.length > 0 && remaining >= 0) {
-                          const amountPerOther = remaining / otherSplits.length;
-                          const roundedAmountPerOther = Math.round(amountPerOther * 100) / 100;
-                          
+                        const remainingCents = Math.round(transactionAmount * 100) - Math.round(roundedAmount * 100);
+                        const otherCount = newSplits.length - 1;
+                        if (otherCount > 0 && remainingCents >= 0) {
+                          const baseCents = Math.floor(remainingCents / otherCount);
+                          const extraCents = remainingCents % otherCount;
                           let otherIndex = 0;
                           for (let i = 0; i < newSplits.length; i++) {
                             if (i !== index) {
-                              if (otherIndex === otherSplits.length - 1) {
-                                const totalSoFar = roundedAmountPerOther * (otherSplits.length - 1) + roundedAmount;
-                                newSplits[i] = { ...newSplits[i], amount: Math.round((transactionAmount - totalSoFar) * 100) / 100 };
-                              } else {
-                                newSplits[i] = { ...newSplits[i], amount: roundedAmountPerOther };
-                              }
+                              newSplits[i] = { ...newSplits[i], amount: (baseCents + (otherIndex < extraCents ? 1 : 0)) / 100 };
                               otherIndex++;
                             }
                           }
                         }
-                        
+
                         onSplitsChange(newSplits);
                         setLocalInputValues(prev => {
                           const newValues = { ...prev };
