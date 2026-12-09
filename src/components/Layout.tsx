@@ -1,3 +1,4 @@
+import { useToastContext } from "../context/ToastContext";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useI18n } from "../context/I18nContext";
@@ -48,6 +49,7 @@ const Layout = () => {
   const { logout, currentUser, localIdentity } = useAuth();
   const sessionUid = localIdentity?.uid ?? currentUser?.uid;
   const { t } = useI18n();
+  const { error: showError } = useToastContext();
   const { setDisabled: setCommandMenuDisabled, registerHandler, unregisterHandler } = useCommandMenu();
   const location = useLocation();
   const navigate = useNavigate();
@@ -60,9 +62,13 @@ const Layout = () => {
   const [selectedInviteId, setSelectedInviteId] = useState<string | null>(null);
 
   const handleLogout = useCallback(async (): Promise<void> => {
-    await logout();
-    navigate("/login");
-  }, [logout, navigate]);
+    try {
+      await logout();
+      navigate("/login");
+    } catch {
+      showError(t.error);
+    }
+  }, [logout, navigate, showError, t.error]);
 
   const { data: user } = useUser();
   const updatePreferences = useUpdateUserPreferences();

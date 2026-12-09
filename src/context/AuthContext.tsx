@@ -11,7 +11,7 @@ import {
   sendEmailVerification
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
-import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken, authenticateLocal, fetchLocalIdentity, getLocalToken, subscribeLocalSessionInvalidation, type LocalIdentity } from '../utils/localAuth';
+import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken, authenticateLocal, fetchLocalIdentity, getLocalToken, revokeLocalSession, subscribeLocalSessionInvalidation, type LocalIdentity } from '../utils/localAuth';
 import { AuthContextType } from '../types';
 import { analyticsHelpers } from '../utils/analytics';
 import { useSyncAuth } from '../hooks/api/useAuth';
@@ -171,6 +171,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const logout = useCallback(async () => {
+    const sessionToken = getLocalToken();
+    if (getDiscoveredAuthMode() === 'local' && sessionToken) {
+      await revokeLocalSession(sessionToken);
+      if (getLocalToken() !== sessionToken) return;
+    }
     clearLocalToken();
     setLocalIdentity(null);
     analyticsHelpers.logLogout();

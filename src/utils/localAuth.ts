@@ -29,6 +29,14 @@ export function clearLocalToken(): void {
   if (hadToken) sessionListeners.forEach(listener => listener());
 }
 
+export async function revokeLocalSession(sessionToken: string): Promise<void> {
+  await client.post('/auth/logout', undefined, {
+    headers: { Authorization: 'Bearer ' + sessionToken },
+    timeout: 5000,
+    validateStatus: status => status === 204 || status === 401,
+  });
+}
+
 export async function discoverAuthMode(): Promise<'local' | 'firebase'> {
   const response = await client.get('/auth/mode');
   const mode: unknown = response.data?.data?.mode;
