@@ -258,7 +258,7 @@ const Accounts = () => {
           notes: t.notes,
         };
       })
-      .filter((t): t is Transaction => t !== null);
+      .filter((t): t is NonNullable<typeof t> => t !== null);
   }, [transactionsData, customCategories, translations]);
 
   // Helper function to get icon component for category
