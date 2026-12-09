@@ -48,7 +48,8 @@ export interface PaginatedResponse<T> {
  */
 async function getAuthToken(forceRefresh = false): Promise<string | null> {
   if (getDiscoveredAuthMode() === 'local') return getLocalToken();
-  const user = auth.currentUser;
+  if (getDiscoveredAuthMode() !== 'firebase') return null;
+  const user = auth?.currentUser;
   if (!user) {
     return null;
   }
