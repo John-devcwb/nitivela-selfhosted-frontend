@@ -59,6 +59,7 @@ const Accounts = () => {
   const { accounts: allAccounts, deleteAccount, deleteTransaction, updateTransaction, loading, customCategories } = useTransactions();
   const { baseCurrency } = useCurrency();
   const { t, locale } = useI18n();
+  const translations = t;
   const { registerHandler, unregisterHandler } = useCommandMenu();
   const { householdId } = useDefaultHousehold();
   const { data: currentUser } = useAuthUser();
@@ -200,7 +201,7 @@ const Accounts = () => {
             description: t.description,
             amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
             type: t.type === 'TRANSFER' ? TransactionType.TRANSFER : TransactionType.ALLOCATION,
-            category: getCategoryDisplayName(categoryName, t as Record<string, string>, customCategories),
+            category: getCategoryDisplayName(categoryName, translations, customCategories),
             date: parsedDate,
             paid: t.paid,
             accountId: t.accountId,
@@ -242,7 +243,7 @@ const Accounts = () => {
           description: t.description,
           amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
           type: transactionType,
-          category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, t as Record<string, string>, customCategories) : '',
+          category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, translations, customCategories) : '',
           date: parsedDate,
           paid: t.paid,
           accountId: t.accountId,
@@ -258,7 +259,7 @@ const Accounts = () => {
         };
       })
       .filter((t): t is Transaction => t !== null);
-  }, [transactionsData, customCategories]);
+  }, [transactionsData, customCategories, translations]);
 
   // Helper function to get icon component for category
   const getCategoryIcon = useCallback((categoryName: string | undefined, customCategories?: Array<{ id: string; name: string; icon?: string | null }>) => {
