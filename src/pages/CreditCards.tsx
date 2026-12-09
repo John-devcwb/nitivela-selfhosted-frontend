@@ -516,7 +516,7 @@ const CreditCards = () => {
       </div>
 
       {/* Componente de resumo consolidado de todos os cartões */}
-      <CreditCardsSummary selectedMonth={selectedMonth} />
+      <CreditCardsSummary />
 
       {selectedAccount && cardDetails ? (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
