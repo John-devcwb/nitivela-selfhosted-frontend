@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { useState } from 'react';
 import { DateRangePicker, type DateRange } from '../DateRangePicker';
 import CategoryMultiCombobox from '../CategoryMultiCombobox';
@@ -22,7 +23,7 @@ interface TransactionFiltersProps {
   onPaidFilterChange: (value: string) => void;
   activeTab: 'transactions' | 'scheduled';
   householdId?: string;
-  t: Record<string, string>;
+  t: Translations;
   locale: string;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
