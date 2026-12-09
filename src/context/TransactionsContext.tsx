@@ -58,6 +58,7 @@ import { useCategories } from '../hooks/api/useCategories';
 
 // Import parseDateFromAPI and formatDateForAPI from utils
 import { parseDateFromAPI, formatDateForAPI } from '../utils/format';
+import { buildCsv } from '../utils/csvExport';
 import { apiClient } from '../utils/api';
 import { parseLimitAdjustment } from '../utils/creditCardLimit';
 
@@ -989,10 +990,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
       transaction.accountId ? accounts.find(a => a.id === transaction.accountId)?.name || '' : '',
     ]);
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
+    const csvContent = buildCsv(headers, rows);
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
