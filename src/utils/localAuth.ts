@@ -4,6 +4,14 @@ const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const client = axios.create({ baseURL, timeout: 30000 });
 let token: string | null = null;
 let sessionGeneration = 0;
+const sessionListeners = new Set<() => void>();
+export function subscribeLocalSessionInvalidation(listener: () => void): () => void {
+  sessionListeners.add(listener);
+  return () => { sessionListeners.delete(listener); };
+}
+export function invalidateLocalSession(expectedToken: string): void {
+  if (authMode === 'local' && token === expectedToken) clearLocalToken();
+}
 let authMode: 'local' | 'firebase' | null = null;
 
 export function getDiscoveredAuthMode(): 'local' | 'firebase' | null {
@@ -16,7 +24,9 @@ export function getLocalToken(): string | null {
 
 export function clearLocalToken(): void {
   sessionGeneration += 1;
+  const hadToken = token !== null;
   token = null;
+  if (hadToken) sessionListeners.forEach(listener => listener());
 }
 
 export async function discoverAuthMode(): Promise<'local' | 'firebase'> {
