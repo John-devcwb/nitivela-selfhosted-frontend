@@ -11,7 +11,7 @@ import {
   sendEmailVerification
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
-import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken, authenticateLocal, fetchLocalIdentity, getLocalToken, type LocalIdentity } from '../utils/localAuth';
+import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken, authenticateLocal, fetchLocalIdentity, getLocalToken, subscribeLocalSessionInvalidation, type LocalIdentity } from '../utils/localAuth';
 import { AuthContextType } from '../types';
 import { analyticsHelpers } from '../utils/analytics';
 import { useSyncAuth } from '../hooks/api/useAuth';
@@ -51,6 +51,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const syncAuth = useSyncAuth();
   const syncAuthRef = useRef(syncAuth);
   syncAuthRef.current = syncAuth;
+
+  useEffect(() => subscribeLocalSessionInvalidation(() => {
+    setLocalIdentity(null);
+    void queryClient.cancelQueries();
+    queryClient.clear();
+    clearUserFromLocalStorage();
+    clearHouseholdFromLocalStorage();
+  }), []);
 
   const loginLocal = useCallback(async (action: 'login' | 'register', email: string, password: string) => {
     if (isMaintenanceMode()) throw new Error('Application in maintenance');
