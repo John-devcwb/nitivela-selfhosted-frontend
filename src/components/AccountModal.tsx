@@ -99,7 +99,7 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
   const accountTypeOptions = useMemo(() => {
     return Object.values(AccountType).map(type => ({
       value: type,
-      label: getAccountTypeLabel(type, t as unknown as Record<string, string>),
+      label: getAccountTypeLabel(type, t),
     }));
   }, [t]);
 
