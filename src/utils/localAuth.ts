@@ -3,6 +3,7 @@ import axios from 'axios';
 const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const client = axios.create({ baseURL, timeout: 30000 });
 let token: string | null = null;
+let sessionGeneration = 0;
 let authMode: 'local' | 'firebase' | null = null;
 
 export function getDiscoveredAuthMode(): 'local' | 'firebase' | null {
@@ -14,6 +15,7 @@ export function getLocalToken(): string | null {
 }
 
 export function clearLocalToken(): void {
+  sessionGeneration += 1;
   token = null;
 }
 
@@ -36,7 +38,12 @@ export async function authenticateLocal(
   if (authMode !== 'local') {
     throw new Error('Local authentication mode has not been confirmed');
   }
+  clearLocalToken();
+  const generation = sessionGeneration;
   const response = await client.post('/auth/' + action, { email, password });
+  if (authMode !== 'local' || generation !== sessionGeneration) {
+    throw new Error('Local authentication request superseded');
+  }
   const value: unknown = response.data?.data?.token;
   if (response.data?.success !== true || typeof value !== 'string' || !value) {
     throw new Error('Invalid authentication response');
