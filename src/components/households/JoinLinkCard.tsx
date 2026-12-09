@@ -13,7 +13,8 @@ interface JoinLinkCardProps {
 }
 
 /**
- * Owner's invite link: a single-use code (48h) that whoever opens joins at once with the chosen
+ * Owner's invite link: a single-use 16-char code (48h, hashed at rest; shown once at creation)
+ * that whoever opens joins at once with the chosen
  * role. Works for anyone, whatever email they sign in with.
  */
 export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
@@ -25,7 +26,7 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
   const revoke = useRevokeJoinCode();
 
   const joinCode = active.data;
-  const link = joinCode ? `${window.location.origin}/join/${joinCode.code}` : '';
+  const link = joinCode?.code ? `${window.location.origin}/join/${joinCode.code}` : '';
   const expires = joinCode
     ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(joinCode.expiresAt))
     : '';
@@ -50,7 +51,7 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
   };
 
   const share = async () => {
-    if (!joinCode) return;
+    if (!joinCode?.code) return;
     try {
       await navigator.share({ title: 'Recta', text: t.joinLinkShareText.replace('{{code}}', formatJoinCode(joinCode.code)), url: link });
     } catch {
@@ -78,7 +79,7 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
 
       {active.isLoading ? (
         <Skeleton className="mt-4 h-24 w-full" />
-      ) : joinCode ? (
+      ) : joinCode?.code ? (
         <div className="mt-4 space-y-3">
           <div className="rounded-xl bg-surface-elevated px-4 py-3 text-center ring-1 ring-line-subtle">
             <p className="font-mono text-2xl font-semibold tracking-[0.18em] text-content select-all">{formatJoinCode(joinCode.code)}</p>
@@ -102,6 +103,16 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
           {canShare && (
             <Button variant="ghost" size="sm" fullWidth icon={XCircle} isLoading={revoke.isPending} onClick={doRevoke}>{t.joinLinkRevoke}</Button>
           )}
+        </div>
+      ) : joinCode ? (
+        <div className="mt-4 space-y-3">
+          <p className="text-xs text-content-tertiary">
+            {t.joinLinkExpires.replace('{{date}}', expires)} · {joinCode.role === 'EDITOR' ? t.editor : t.viewer}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button icon={Link2} isLoading={create.isPending} onClick={generate}>{t.joinLinkCreate}</Button>
+            <Button variant="secondary" icon={XCircle} isLoading={revoke.isPending} onClick={doRevoke}>{t.joinLinkRevoke}</Button>
+          </div>
         </div>
       ) : (
         <div className="mt-4 space-y-3">

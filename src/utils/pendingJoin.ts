@@ -31,13 +31,16 @@ export function postLoginPath(): string {
   return '/app';
 }
 
-/** "abcd-2345", " ABCD 2345 " or a pasted link, as the 8-char code. */
+/** Join codes are 16 chars (80 bits); older 8-char codes are rejected. */
+export const JOIN_CODE_LENGTH = 16;
+
+/** "abcd-efgh-jkmn-pqrs" or a pasted link, as the 16-char code. */
 export function normalizeJoinCode(raw: string): string {
   const tail = raw.trim().split('/').pop() ?? '';
   return tail.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** ABCD2345 -> ABCD-2345 */
+/** ABCDEFGHJKMNPQRS -> ABCD-EFGH-JKMN-PQRS */
 export function formatJoinCode(code: string): string {
-  return code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+  return code.length === JOIN_CODE_LENGTH ? (code.match(/.{4}/g)?.join('-') ?? code) : code;
 }

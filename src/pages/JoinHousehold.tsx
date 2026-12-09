@@ -6,7 +6,7 @@ import { useI18n } from '../context/I18nContext';
 import { useToastContext } from '../context/ToastContext';
 import { useJoinCodePreview, useRedeemJoinCode } from '../hooks/api/useHouseholds';
 import { saveHouseholdToLocalStorage } from '../utils/householdStorage';
-import { clearPendingJoin, formatJoinCode, normalizeJoinCode, savePendingJoin } from '../utils/pendingJoin';
+import { JOIN_CODE_LENGTH, clearPendingJoin, formatJoinCode, normalizeJoinCode, savePendingJoin } from '../utils/pendingJoin';
 import { Button, buttonClasses, Skeleton } from '../components/ui';
 import RectaMark from '../components/RectaMark';
 
@@ -22,7 +22,7 @@ const JoinHousehold = () => {
   const navigate = useNavigate();
   const { success, error: showError } = useToastContext();
 
-  const preview = useJoinCodePreview(code, Boolean(currentUser) && code.length === 8);
+  const preview = useJoinCodePreview(code, Boolean(currentUser) && code.length === JOIN_CODE_LENGTH);
   const redeem = useRedeemJoinCode();
 
   useEffect(() => {
@@ -32,7 +32,7 @@ const JoinHousehold = () => {
 
   const roleLabel = (role: 'EDITOR' | 'VIEWER') => (role === 'EDITOR' ? t.editor : t.viewer);
   const errorCode = (preview.error as (Error & { code?: string }) | null)?.code;
-  const invalid = code.length !== 8 || (preview.isError && errorCode === 'JOIN_CODE_INVALID');
+  const invalid = code.length !== JOIN_CODE_LENGTH || (preview.isError && errorCode === 'JOIN_CODE_INVALID');
 
   const join = async () => {
     try {
@@ -123,7 +123,7 @@ const JoinHousehold = () => {
           <h1 className="text-sm font-semibold uppercase tracking-wide">{t.joinPageTitle}</h1>
         </div>
         {body}
-        {code.length === 8 && (
+        {code.length === JOIN_CODE_LENGTH && (
           <p className="text-xs text-content-tertiary">
             {t.joinPageCodeLabel} <span className="font-mono tracking-wider">{formatJoinCode(code)}</span>
           </p>

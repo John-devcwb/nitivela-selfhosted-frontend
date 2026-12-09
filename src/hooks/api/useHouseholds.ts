@@ -502,7 +502,8 @@ export function useUpdateSharedAccountIds() {
 
 export interface HouseholdJoinCode {
   id: string;
-  code: string;
+  /** Plaintext only in the create response; the backend stores just a hash. */
+  code: string | null;
   role: 'EDITOR' | 'VIEWER';
   expiresAt: string;
   createdAt: string;
