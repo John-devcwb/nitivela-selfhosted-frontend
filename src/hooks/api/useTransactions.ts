@@ -213,19 +213,18 @@ export function useLoadMoreTransactions() {
           queryParams.categoryName === queryParamsWithoutCursor.categoryName &&
           queryParams.categoryNames === queryParamsWithoutCursor.categoryNames &&
           queryParams.accountId === queryParamsWithoutCursor.accountId &&
-          // Compare dates by converting to ISO strings
-          (!queryParams.startDate || !queryParamsWithoutCursor.startDate || 
-           new Date(queryParams.startDate).toISOString().split('T')[0] === 
-           new Date(queryParamsWithoutCursor.startDate).toISOString().split('T')[0]) &&
-          (!queryParams.endDate || !queryParamsWithoutCursor.endDate || 
-           new Date(queryParams.endDate).toISOString().split('T')[0] === 
-           new Date(queryParamsWithoutCursor.endDate).toISOString().split('T')[0]);
+          queryParams.month === queryParamsWithoutCursor.month &&
+          queryParams.cursor === undefined &&
+          (queryParams.startDate ? formatDateForAPI(queryParams.startDate) : undefined) ===
+            (queryParamsWithoutCursor.startDate ? formatDateForAPI(queryParamsWithoutCursor.startDate) : undefined) &&
+          (queryParams.endDate ? formatDateForAPI(queryParams.endDate) : undefined) ===
+            (queryParamsWithoutCursor.endDate ? formatDateForAPI(queryParamsWithoutCursor.endDate) : undefined);
         
         if (paramsMatch) {
           const oldData = query.state.data as PaginatedTransactionsResponse | undefined;
           if (oldData) {
             const updatedData: PaginatedTransactionsResponse = {
-              data: [...oldData.data, ...newData.data],
+              data: Array.from(new Map([...oldData.data, ...newData.data].map(transaction => [transaction.id, transaction])).values()),
               pagination: newData.pagination,
             };
             queryClient.setQueryData(query.queryKey, updatedData);
@@ -241,7 +240,7 @@ export function useLoadMoreTransactions() {
           (oldData) => {
             if (!oldData) return newData;
             return {
-              data: [...oldData.data, ...newData.data],
+              data: Array.from(new Map([...oldData.data, ...newData.data].map(transaction => [transaction.id, transaction])).values()),
               pagination: newData.pagination,
             };
           }
