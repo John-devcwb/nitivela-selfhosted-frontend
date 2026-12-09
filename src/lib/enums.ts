@@ -185,7 +185,7 @@ export function getAllCategoryNames(): CategoryName[] {
 export interface CustomCategoryInfo {
   id: string;
   name: string;
-  type?: CategoryType;
+  type?: string;
   color?: string | null;
   icon?: string | null;
 }
