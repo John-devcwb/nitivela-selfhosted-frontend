@@ -1,4 +1,5 @@
 import { Transaction } from '../../types';
+import type { Translations } from '../../context/I18nContext';
 import { TransactionActionsMenu } from '../TransactionActionsMenu';
 import { TransactionType, getCategoryColor, getCategoryDisplayName, getCategoryNameFromDisplay, type CustomCategoryInfo } from '../../lib/enums';
 import { Clock, CreditCard, type LucideIcon } from 'lucide-react';
@@ -17,7 +18,7 @@ interface TransactionItemProps {
   formatTransactionDescription: (transaction: Transaction) => string;
   getCategoryIcon: (categoryName: string | undefined, customCategories?: Array<{ id: string; name: string; icon?: string | null }>) => React.ComponentType<any>;
   readOnly?: boolean;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const TransactionItem = ({
