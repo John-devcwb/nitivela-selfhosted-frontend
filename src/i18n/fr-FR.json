@@ -296,7 +296,6 @@
   "completed": "terminé",
   "remainingAmount": "Reste:",
   "deadline": "Échéance:",
-  "overdue": "En retard",
   "day": "jour",
   "days": "jours",
   "monthlySavingsNeeded": "Vous devez économiser",
@@ -955,7 +954,6 @@
   "permissionUpdatedSuccess": "Permission mise à jour avec succès!",
   "personalAccounts": "Comptes personnels",
   "noSharedAccounts": "Aucun compte partagé",
-
   "myFinances": "Mes Finances",
   "householdTypeIndividual": "Individuel",
   "householdTypeShared": "Partagés",
@@ -1104,5 +1102,6 @@
   "appLockUnlock": "Déverrouiller",
   "appLockTooManyAttempts": "Trop de tentatives. Réessayez dans {seconds} s.",
   "appLockForgotPin": "Code PIN oublié",
-  "appLockForgotPinHint": "Vous serez déconnecté puis vous vous reconnecterez. Le verrouillage sera alors désactivé."
+  "appLockForgotPinHint": "Vous serez déconnecté puis vous vous reconnecterez. Le verrouillage sera alors désactivé.",
+  "debts": "Dettes et remboursements"
 }

@@ -260,7 +260,6 @@
   "completed": "已完成",
   "remainingAmount": "剩余:",
   "deadline": "截止日期:",
-  "overdue": "逾期",
   "day": "天",
   "days": "天",
   "monthlySavingsNeeded": "您需要每月存",
@@ -918,7 +917,6 @@
   "permissionUpdatedSuccess": "权限已成功更新!",
   "personalAccounts": "个人账户",
   "noSharedAccounts": "没有共享账户",
-
   "myFinances": "我的财务",
   "householdTypeIndividual": "个人",
   "householdTypeShared": "共享",
@@ -1037,5 +1035,6 @@
   "appLockUnlock": "解锁",
   "appLockTooManyAttempts": "尝试次数过多。请在 {seconds} 秒后重试。",
   "appLockForgotPin": "忘记 PIN",
-  "appLockForgotPinHint": "你将退出账户并重新登录。之后锁定会被关闭。"
+  "appLockForgotPinHint": "你将退出账户并重新登录。之后锁定会被关闭。",
+  "debts": "债务与报销"
 }

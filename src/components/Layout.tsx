@@ -16,6 +16,7 @@ import {
   Repeat,
   CreditCard,
   PiggyBank,
+  HandCoins,
   User,
   Settings,
   MessageSquare,
@@ -158,6 +159,7 @@ const Layout = () => {
     { path: "/app/recurring", label: t.recurring, icon: Repeat },
     { path: "/app/goals", label: t.goals, icon: PiggyBank },
     { path: "/app/budgets", label: t.budgets, icon: Target },
+    { path: "/app/debts", label: t.debts, icon: HandCoins },
     { path: "/app/reports", label: t.reports, icon: ChartPie },
     { path: "/app/settings", label: t.settings, icon: Settings },
   ];

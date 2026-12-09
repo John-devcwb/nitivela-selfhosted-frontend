@@ -260,7 +260,6 @@
   "completed": "مكتمل",
   "remainingAmount": "المتبقي:",
   "deadline": "الموعد النهائي:",
-  "overdue": "متأخر",
   "day": "يوم",
   "days": "أيام",
   "monthlySavingsNeeded": "تحتاج إلى توفير",
@@ -893,7 +892,6 @@
   "permissionUpdatedSuccess": "تم تحديث الإذن بنجاح!",
   "personalAccounts": "الحسابات الشخصية",
   "noSharedAccounts": "لا توجد حسابات مشتركة",
-
   "myFinances": "أموري المالية",
   "householdTypeIndividual": "فردي",
   "householdTypeShared": "مشتركة",
@@ -1012,5 +1010,6 @@
   "appLockUnlock": "فتح القفل",
   "appLockTooManyAttempts": "محاولات كثيرة جدًا. حاول مرة أخرى بعد {seconds} ث.",
   "appLockForgotPin": "نسيت رمز PIN",
-  "appLockForgotPinHint": "ستسجّل الخروج ثم تدخل من جديد. بعد ذلك يصبح القفل متوقفًا."
+  "appLockForgotPinHint": "ستسجّل الخروج ثم تدخل من جديد. بعد ذلك يصبح القفل متوقفًا.",
+  "debts": "الديون والمبالغ المستردة"
 }

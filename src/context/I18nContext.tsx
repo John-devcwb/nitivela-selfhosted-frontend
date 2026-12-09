@@ -20,6 +20,7 @@ export interface Translations {
   recurring: string;
   accounts: string;
   goals: string;
+  debts: string;
   reports: string;
   settings: string;
   logout: string;

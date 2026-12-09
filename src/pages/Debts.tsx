@@ -1,0 +1,188 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../utils/api';
+import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
+import { formatCurrency } from '../utils/format';
+import { debtTotals, type DebtLike } from '../utils/debts';
+
+/**
+ * REC-015 debts/reimbursements UI. Separate module, manual conciliation:
+ * settling records the settlement only — it never creates income/expense
+ * and never touches account balances (backend enforces this too).
+ */
+interface Debt extends DebtLike {
+  id: string;
+  counterparty: string;
+  description?: string | null;
+  amount: number;
+  settledAmount: number;
+  dueDate?: string | null;
+}
+
+const STATUS_LABEL: Record<Debt['status'], string> = {
+  OPEN: 'Aberta',
+  PARTIALLY_SETTLED: 'Parcialmente baixada',
+  SETTLED: 'Baixada',
+  CANCELLED: 'Cancelada',
+};
+
+export default function Debts() {
+  const { householdId, household } = useDefaultHousehold();
+  const canEdit = household?.role !== 'VIEWER';
+  const queryClient = useQueryClient();
+  const [kind, setKind] = useState<'RECEIVABLE' | 'PAYABLE'>('RECEIVABLE');
+  const [counterparty, setCounterparty] = useState('');
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [settleAmounts, setSettleAmounts] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  const { data: debts = [], isLoading } = useQuery({
+    queryKey: ['debts', householdId],
+    queryFn: async () => {
+      const response = await apiClient.get<Debt[]>('/debts', { householdId });
+      return response.data ?? [];
+    },
+    enabled: !!householdId,
+  });
+  const totals = useMemo(() => debtTotals(debts), [debts]);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['debts'] });
+  const onError = (e: unknown) => setError(e instanceof Error ? e.message : 'Erro inesperado');
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const value = Number(amount.replace(',', '.'));
+      if (!counterparty.trim()) throw new Error('Informe com quem é a dívida/reembolso');
+      if (!Number.isFinite(value) || value <= 0) throw new Error('Valor deve ser positivo');
+      return apiClient.post<Debt>('/debts', {
+        householdId, kind, counterparty: counterparty.trim(),
+        description: description.trim() || undefined,
+        amount: value, dueDate: dueDate || undefined,
+      });
+    },
+    onSuccess: () => { setCounterparty(''); setDescription(''); setAmount(''); setDueDate(''); setError(null); void invalidate(); },
+    onError,
+  });
+
+  const settle = useMutation({
+    mutationFn: async (debt: Debt) => {
+      const raw = settleAmounts[debt.id];
+      const value = raw ? Number(raw.replace(',', '.')) : debt.remainingAmount;
+      if (!Number.isFinite(value) || value <= 0) throw new Error('Valor da baixa deve ser positivo');
+      if (value > debt.remainingAmount) throw new Error('Baixa maior que o restante');
+      return apiClient.post<Debt>(`/debts/${debt.id}/settlements?householdId=${householdId}`, { amount: value });
+    },
+    onSuccess: () => { setError(null); void invalidate(); },
+    onError,
+  });
+
+  const cancel = useMutation({
+    mutationFn: async (debt: Debt) =>
+      apiClient.post<Debt>(`/debts/${debt.id}/cancel?householdId=${householdId}`, {}),
+    onSuccess: () => { setError(null); void invalidate(); },
+    onError,
+  });
+
+  const busy = create.isPending || settle.isPending || cancel.isPending;
+
+  return (
+    <div className="space-y-4 p-4">
+      <h1 className="text-xl font-semibold">Dívidas e reembolsos</h1>
+      <p className="text-sm opacity-80">
+        Módulo separado: empréstimo e reembolso não viram renda nem consumo,
+        e a baixa não mexe no saldo das contas.
+      </p>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <span>A receber: <strong>{formatCurrency(totals.receivable)}</strong></span>
+        <span>A pagar: <strong>{formatCurrency(totals.payable)}</strong></span>
+        <span>Saldo líquido: <strong>{formatCurrency(totals.net)}</strong></span>
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {canEdit && (
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(e) => { e.preventDefault(); create.mutate(); }}
+        >
+          <label className="text-sm">Tipo
+            <select className="ml-2 rounded border px-2 py-1" value={kind}
+              onChange={(e) => setKind(e.target.value as typeof kind)}>
+              <option value="RECEIVABLE">A receber</option>
+              <option value="PAYABLE">A pagar</option>
+            </select>
+          </label>
+          <label className="text-sm">Com quem
+            <input className="ml-2 rounded border px-2 py-1" maxLength={100} value={counterparty}
+              onChange={(e) => setCounterparty(e.target.value)} required />
+          </label>
+          <label className="text-sm">Descrição
+            <input className="ml-2 rounded border px-2 py-1" maxLength={255} value={description}
+              onChange={(e) => setDescription(e.target.value)} />
+          </label>
+          <label className="text-sm">Valor
+            <input className="ml-2 w-28 rounded border px-2 py-1" inputMode="decimal" value={amount}
+              onChange={(e) => setAmount(e.target.value)} required />
+          </label>
+          <label className="text-sm">Vencimento
+            <input type="date" className="ml-2 rounded border px-2 py-1" value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)} />
+          </label>
+          <button type="submit" disabled={busy}
+            className="rounded bg-blue-600 px-3 py-1 text-white disabled:opacity-50">
+            Adicionar
+          </button>
+        </form>
+      )}
+
+      {isLoading ? <p className="text-sm">Carregando…</p> : debts.length === 0 ? (
+        <p className="text-sm opacity-80">Nenhuma dívida ou reembolso registrado.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left">
+              <th>Tipo</th><th>Com quem</th><th>Descrição</th><th>Valor</th>
+              <th>Baixado</th><th>Restante</th><th>Vencimento</th><th>Situação</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {debts.map((debt) => {
+              const open = debt.status === 'OPEN' || debt.status === 'PARTIALLY_SETTLED';
+              return (
+                <tr key={debt.id} className="border-t">
+                  <td>{debt.kind === 'RECEIVABLE' ? 'A receber' : 'A pagar'}</td>
+                  <td>{debt.counterparty}</td>
+                  <td>{debt.description ?? '—'}</td>
+                  <td>{formatCurrency(debt.amount)}</td>
+                  <td>{formatCurrency(debt.settledAmount)}</td>
+                  <td>{formatCurrency(debt.remainingAmount)}</td>
+                  <td>{debt.dueDate ? new Date(debt.dueDate).toLocaleDateString('pt-BR') : '—'}</td>
+                  <td>{STATUS_LABEL[debt.status]}</td>
+                  <td>
+                    {canEdit && open && (
+                      <span className="flex flex-wrap gap-2">
+                        <input
+                          className="w-24 rounded border px-2 py-1" inputMode="decimal"
+                          placeholder={String(debt.remainingAmount)}
+                          aria-label={`Valor da baixa de ${debt.counterparty}`}
+                          value={settleAmounts[debt.id] ?? ''}
+                          onChange={(e) => setSettleAmounts((p) => ({ ...p, [debt.id]: e.target.value }))}
+                        />
+                        <button type="button" disabled={busy}
+                          className="rounded bg-green-600 px-2 py-1 text-white disabled:opacity-50"
+                          onClick={() => settle.mutate(debt)}>Baixar</button>
+                        <button type="button" disabled={busy}
+                          className="rounded border px-2 py-1 disabled:opacity-50"
+                          onClick={() => cancel.mutate(debt)}>Cancelar</button>
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

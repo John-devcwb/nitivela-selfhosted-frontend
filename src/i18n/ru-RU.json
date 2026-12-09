@@ -294,7 +294,6 @@
   "completed": "завершено",
   "remainingAmount": "Осталось:",
   "deadline": "Срок:",
-  "overdue": "Просрочено",
   "day": "день",
   "days": "дней",
   "monthlySavingsNeeded": "Вам нужно откладывать",
@@ -952,7 +951,6 @@
   "permissionUpdatedSuccess": "Разрешение успешно обновлено!",
   "personalAccounts": "Личные счета",
   "noSharedAccounts": "Нет общих счетов",
-
   "myFinances": "Мои финансы",
   "householdTypeIndividual": "Личный",
   "householdTypeShared": "Общие",
@@ -1071,5 +1069,6 @@
   "appLockUnlock": "Разблокировать",
   "appLockTooManyAttempts": "Слишком много попыток. Повторите через {seconds} с.",
   "appLockForgotPin": "Забыли PIN-код?",
-  "appLockForgotPinHint": "Вы выйдете из аккаунта и войдёте снова. После этого блокировка будет отключена."
+  "appLockForgotPinHint": "Вы выйдете из аккаунта и войдёте снова. После этого блокировка будет отключена.",
+  "debts": "Долги и возмещения"
 }

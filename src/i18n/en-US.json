@@ -314,7 +314,6 @@
   "deadline": "Deadline:",
   "day": "day",
   "days": "days",
-  "overdue": "Overdue",
   "monthlySavingsNeeded": "You need to save",
   "perMonth": "per month",
   "toReachGoal": "to reach this goal",
@@ -998,7 +997,6 @@
   "permissionUpdatedSuccess": "Permission updated successfully!",
   "personalAccounts": "Personal accounts",
   "noSharedAccounts": "No shared accounts",
-
   "myFinances": "My Finances",
   "householdTypeIndividual": "Individual",
   "householdTypeShared": "Shared",
@@ -1176,5 +1174,6 @@
   "appLockUnlock": "Unlock",
   "appLockTooManyAttempts": "Too many attempts. Try again in {seconds} s.",
   "appLockForgotPin": "Forgot PIN",
-  "appLockForgotPinHint": "You will sign out and sign in again. After that the lock is turned off."
+  "appLockForgotPinHint": "You will sign out and sign in again. After that the lock is turned off.",
+  "debts": "Debts & reimbursements"
 }

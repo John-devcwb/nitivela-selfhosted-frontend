@@ -260,7 +260,6 @@
   "completed": "完了",
   "remainingAmount": "残り:",
   "deadline": "期限:",
-  "overdue": "期限切れ",
   "day": "日",
   "days": "日",
   "monthlySavingsNeeded": "この目標を達成するには、毎月",
@@ -918,7 +917,6 @@
   "permissionUpdatedSuccess": "権限が正常に更新されました!",
   "personalAccounts": "個人口座",
   "noSharedAccounts": "共有アカウントなし",
-
   "myFinances": "マイファイナンス",
   "householdTypeIndividual": "個人",
   "householdTypeShared": "共有",
@@ -1037,5 +1035,6 @@
   "appLockUnlock": "ロック解除",
   "appLockTooManyAttempts": "試行回数が多すぎます。{seconds}秒後にもう一度お試しください。",
   "appLockForgotPin": "PINを忘れた",
-  "appLockForgotPinHint": "ログアウトしてから、もう一度ログインします。その後ロックはオフになります。"
+  "appLockForgotPinHint": "ログアウトしてから、もう一度ログインします。その後ロックはオフになります。",
+  "debts": "債務と返金"
 }

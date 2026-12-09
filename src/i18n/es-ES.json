@@ -296,7 +296,6 @@
   "completed": "completado",
   "remainingAmount": "Faltan:",
   "deadline": "Plazo:",
-  "overdue": "Atrasado",
   "day": "día",
   "days": "días",
   "monthlySavingsNeeded": "Necesitas ahorrar",
@@ -955,7 +954,6 @@
   "permissionUpdatedSuccess": "Permiso actualizado con éxito!",
   "personalAccounts": "Cuentas personales",
   "noSharedAccounts": "Sin cuentas compartidas",
-
   "myFinances": "Mis Finanzas",
   "householdTypeIndividual": "Individual",
   "householdTypeShared": "Compartidas",
@@ -1104,5 +1102,6 @@
   "appLockUnlock": "Desbloquear",
   "appLockTooManyAttempts": "Demasiados intentos. Vuelve a intentarlo en {seconds} s.",
   "appLockForgotPin": "Olvidé el PIN",
-  "appLockForgotPinHint": "Cerrarás sesión y volverás a entrar. Después el bloqueo quedará desactivado."
+  "appLockForgotPinHint": "Cerrarás sesión y volverás a entrar. Después el bloqueo quedará desactivado.",
+  "debts": "Deudas y reembolsos"
 }
