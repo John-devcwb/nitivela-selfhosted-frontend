@@ -44,3 +44,36 @@ export async function authenticateLocal(
   token = value;
   return value;
 }
+
+/** Identity returned by the backend, not a Firebase User. */
+export interface LocalIdentity {
+  id: string;
+  email: string;
+  uid: string;
+}
+
+export async function fetchLocalIdentity(): Promise<LocalIdentity> {
+  const sessionToken = token;
+  if (authMode !== 'local' || !sessionToken) {
+    throw new Error('No local session');
+  }
+  try {
+    const response = await client.get('/auth/me', {
+      headers: { Authorization: 'Bearer ' + sessionToken },
+    });
+    const data = response.data?.data;
+    if (authMode !== 'local' || token !== sessionToken) {
+      throw new Error('Local session changed');
+    }
+    if (response.data?.success !== true ||
+        typeof data?.id !== 'string' || !data.id ||
+        typeof data?.email !== 'string' || !data.email ||
+        typeof data?.firebaseUid !== 'string' || !data.firebaseUid.startsWith('local:')) {
+      throw new Error('Invalid local identity');
+    }
+    return { id: data.id, email: data.email, uid: data.firebaseUid };
+  } catch (error) {
+    if (token === sessionToken) clearLocalToken();
+    throw error;
+  }
+}
