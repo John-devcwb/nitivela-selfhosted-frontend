@@ -47,8 +47,7 @@ export interface BudgetSummaryParams {
  * List budgets
  */
 export function useBudgets(params?: ListBudgetsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['budgets', params],
@@ -64,8 +63,7 @@ export function useBudgets(params?: ListBudgetsParams) {
  * Get budget by ID
  */
 export function useBudget(budgetId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['budgets', budgetId],
@@ -81,8 +79,7 @@ export function useBudget(budgetId: string) {
  * Get budget summary
  */
 export function useBudgetSummary(params: BudgetSummaryParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['budgets', 'summary', params],

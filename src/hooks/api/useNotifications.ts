@@ -55,8 +55,7 @@ export function useNotifications(params?: {
   limit?: number;
   cursor?: string;
 }) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   // Get unread count first to determine polling interval
   const { data: unreadCountData } = useQuery({
@@ -121,8 +120,7 @@ export function useNotifications(params?: {
  * Get unread notifications count
  */
 export function useUnreadNotificationsCount() {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['notifications', 'unread', 'count'],
@@ -200,8 +198,7 @@ export function useUpdateNotificationStatus() {
  * Get a single notification by ID
  */
 export function useNotification(notificationId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['notifications', notificationId],

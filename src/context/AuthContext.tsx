@@ -32,6 +32,7 @@ const isMaintenanceMode = (): boolean => {
 
 type ExtendedAuthContext = AuthContextType & {
   localIdentity: LocalIdentity | null;
+  isAuthenticated: boolean;
   authMode: 'local' | 'firebase' | null;
   loginLocal: (action: 'login' | 'register', email: string, password: string) => Promise<LocalIdentity>;
 };
@@ -337,6 +338,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const value: ExtendedAuthContext = useMemo(() => ({
     localIdentity,
+    isAuthenticated: Boolean(currentUser || localIdentity),
     authMode,
     loginLocal,
     currentUser,

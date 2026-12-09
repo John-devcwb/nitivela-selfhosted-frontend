@@ -35,8 +35,7 @@ export interface RecurringTransactionsResponse {
 }
 
 export function useRecurringTransactions(params: ListRecurringTransactionsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['recurring-transactions', params],
@@ -52,8 +51,7 @@ export function useRecurringTransactions(params: ListRecurringTransactionsParams
  * Get recurring transactions that are due
  */
 export function useDueRecurringTransactions(householdId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['recurring-transactions', 'due', householdId],
@@ -93,8 +91,7 @@ export interface RecurringProjection {
  * (YYYY-MM-DD, inclusive, max 400 days).
  */
 export function useRecurringProjections(params: { householdId?: string; from: string; to: string }, options?: { enabled?: boolean }) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['recurring-transactions', 'projections', params],

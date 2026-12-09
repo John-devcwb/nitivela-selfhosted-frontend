@@ -102,8 +102,7 @@ export interface PaginatedTransactionsResponse {
  * List transactions with cursor-based pagination
  */
 export function useTransactions(params: ListTransactionsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['transactions', 'list', params],
@@ -261,8 +260,7 @@ export function useLoadMoreTransactions() {
  * This hook automatically loads all pages until all transactions are fetched
  */
 export function useAllTransactions(params: ListTransactionsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   const loadMoreMutation = useLoadMoreTransactions();
 
   // Base params with max limit
@@ -353,8 +351,7 @@ export function useTransaction(transactionId: string) {
  * Get transaction summary
  */
 export function useTransactionSummary(params: TransactionSummaryParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['transactions', 'summary', params],
@@ -439,8 +436,7 @@ export interface MonthlyRecapParams {
  * Get monthly recap
  */
 export function useMonthlyRecap(params: MonthlyRecapParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['transactions', 'monthly-recap', params],
@@ -461,8 +457,7 @@ export function useMonthlyRecap(params: MonthlyRecapParams) {
  * Get spending by category
  */
 export function useSpendingByCategory(params: TransactionSummaryParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['transactions', 'by-category', params],
@@ -853,8 +848,7 @@ export function useCreateDeallocation() {
  * Get transaction splits
  */
 export function useTransactionSplits(transactionId: string, householdId?: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['transactions', transactionId, 'splits', householdId],
@@ -918,8 +912,7 @@ export interface HeatmapParams {
  * - Cache is invalidated automatically when transactions are created/updated/deleted
  */
 export function useSpendingHeatmap(params: HeatmapParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['transactions', 'heatmap', params],
@@ -1039,8 +1032,7 @@ export interface DashboardOverviewParams {
  * - Cache is invalidated automatically when transactions are created/updated/deleted
  */
 export function useDashboardOverview(params: DashboardOverviewParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: ['dashboard', 'overview', params],

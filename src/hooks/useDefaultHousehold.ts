@@ -14,8 +14,7 @@ import {
  * Only saves to localStorage when necessary (first time or name/role update)
  */
 export function useDefaultHousehold() {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   // Only fetch auth user data if authenticated
   const { data: authUser, isLoading: isAuthUserLoading } = useAuthUser();

@@ -93,8 +93,7 @@ export interface UserPreferences {
  * Get current user info
  */
 export function useUser() {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   // Carregar dados do localStorage APENAS se estiver autenticado
   // Isso evita usar dados de usuários anteriores após logout
@@ -141,8 +140,7 @@ export function useUser() {
  * Get or create referral code
  */
 export function useReferralCode() {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['users', 'me', 'referral-code'],

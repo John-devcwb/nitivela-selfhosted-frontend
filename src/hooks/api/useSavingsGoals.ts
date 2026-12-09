@@ -23,8 +23,7 @@ export interface ListSavingsGoalsParams {
  * List savings goals
  */
 export function useSavingsGoals(params: ListSavingsGoalsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['savings-goals', params],
@@ -40,8 +39,7 @@ export function useSavingsGoals(params: ListSavingsGoalsParams) {
  * Get savings goal by ID
  */
 export function useSavingsGoal(goalId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['savings-goals', goalId],

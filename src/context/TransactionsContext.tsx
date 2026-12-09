@@ -316,8 +316,7 @@ const convertSavingsGoalFromBackend = (g: BackendSavingsGoal): SavingsGoal => {
 };
 
 export const TransactionsProvider = ({ children }: TransactionsProviderProps) => {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   const { householdId, isLoading: householdLoading } = useDefaultHousehold();
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -477,7 +476,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
 
   // Transaction functions
   const addTransaction = useCallback(async (transaction: Omit<Transaction, 'id' | 'userId'>): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     const categoryName = toCategoryName(transaction.category, t as unknown as Record<string, string>, custom as CustomCategoryInfo[] | undefined) ?? transaction.category;
     if (!categoryName) {
@@ -510,7 +509,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
       !!transaction.accountId,
       transaction.paid !== false
     );
-  }, [householdId, currentUser, accounts, createTransaction, t, custom]);
+  }, [householdId, isAuthenticated, accounts, createTransaction, t, custom]);
 
   const updateTransactionFn = useCallback(async (id: string, transaction: Partial<Transaction>): Promise<void> => {
     const updateData: Record<string, unknown> = {};
@@ -567,7 +566,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
 
   // Budget functions
   const addBudget = useCallback(async (budget: Omit<Budget, 'id' | 'userId'>): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     let categoryName = toCategoryName(budget.category, t as unknown as Record<string, string>, custom as CustomCategoryInfo[] | undefined) ?? parseCategoryName(budget.category ?? '');
     if (!categoryName) {
@@ -600,7 +599,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     });
 
     analyticsHelpers.logBudgetCreated(budget.type, budget.category);
-  }, [householdId, currentUser, createBudget, categories, t, custom]);
+  }, [householdId, isAuthenticated, createBudget, categories, t, custom]);
 
   const updateBudgetFn = useCallback(async (id: string, budget: Partial<Budget>): Promise<void> => {
     const updateData: Record<string, unknown> = {};
@@ -632,7 +631,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
 
   // Recurring Transaction functions
   const addRecurringTransaction = useCallback(async (recurring: Omit<RecurringTransaction, 'id' | 'userId'>): Promise<string> => {
-    if (!currentUser) {
+    if (!isAuthenticated) {
       throw new Error('Usuário não autenticado');
     }
 
@@ -667,7 +666,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     analyticsHelpers.logRecurringTransactionCreated(recurring.type, recurring.frequency);
     
     return result.id;
-  }, [householdId, currentUser, accounts, createRecurringTransaction, t, custom]);
+  }, [householdId, isAuthenticated, accounts, createRecurringTransaction, t, custom]);
 
   const updateRecurringTransactionFn = useCallback(async (id: string, recurring: Partial<RecurringTransaction>): Promise<void> => {
     const updateData: Record<string, unknown> = {};
@@ -708,7 +707,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
 
   // Account functions
   const addAccount = useCallback(async (account: Omit<Account, 'id' | 'userId'>): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     // Tipo já está no formato correto (maiúsculas)
     // householdId é opcional - backend criará household pessoal automaticamente se não fornecido
@@ -758,7 +757,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     }
 
     analyticsHelpers.logAccountCreated(account.type);
-  }, [householdId, currentUser, createAccount, queryClient]);
+  }, [householdId, isAuthenticated, createAccount, queryClient]);
 
   const updateAccountFn = useCallback(async (id: string, account: Partial<Account>): Promise<void> => {
     const updateData: Record<string, unknown> = {};
@@ -788,7 +787,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
 
   // Savings Goal functions
   const addSavingsGoal = useCallback(async (goal: Omit<SavingsGoal, 'id' | 'userId'>): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     // householdId é opcional - backend criará household pessoal automaticamente se não fornecido
     await createSavingsGoal.mutateAsync({
@@ -801,7 +800,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     });
 
     analyticsHelpers.logSavingsGoalCreated();
-  }, [householdId, currentUser, createSavingsGoal]);
+  }, [householdId, isAuthenticated, createSavingsGoal]);
 
   const updateSavingsGoalFn = useCallback(async (id: string, goal: Partial<SavingsGoal>): Promise<void> => {
     const updateData: Record<string, unknown> = {};
@@ -834,7 +833,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     date: Date;
     notes?: string;
   }): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
 
     // Get account types for analytics
     const fromAccount = accounts.find(acc => acc.id === data.fromAccountId);
@@ -854,11 +853,11 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     });
 
     analyticsHelpers.logAccountTransferCreated(fromAccountType, toAccountType, data.amount);
-  }, [householdId, currentUser, createTransferMutation, accounts]);
+  }, [householdId, isAuthenticated, createTransferMutation, accounts]);
 
   // Installment functions
   const createInstallments = useCallback(async (transaction: Omit<Transaction, 'id' | 'userId'>, installments: number): Promise<void> => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
     if (installments < 2) {
       await addTransaction(transaction);
       return;
@@ -912,11 +911,11 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
       ...(householdId && { householdId }), // Only include if exists
       transactions: transactionsToCreate,
     });
-  }, [householdId, currentUser, accounts, addTransaction, batchCreateTransactions, t, custom]);
+  }, [householdId, isAuthenticated, accounts, addTransaction, batchCreateTransactions, t, custom]);
 
   // Process recurring transactions
   const processRecurringTransactions = useCallback(async (): Promise<void> => {
-    if (!householdId || !currentUser || recurringTransactions.length === 0) return;
+    if (!householdId || !isAuthenticated || recurringTransactions.length === 0) return;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -954,7 +953,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     if (processedCount === 0) {
       throw new Error('Todas as recorrências ativas já foram processadas neste mês');
     }
-  }, [householdId, currentUser, recurringTransactions, transactions, executeRecurringTransaction]);
+  }, [householdId, isAuthenticated, recurringTransactions, transactions, executeRecurringTransaction]);
 
   // Export to CSV. With filters, pages through every matching transaction on the
   // backend (the screen only holds the first page); without, uses the loaded list.

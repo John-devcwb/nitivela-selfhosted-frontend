@@ -45,7 +45,7 @@ interface NavItem {
 }
 
 const Layout = () => {
-  const { logout, currentUser } = useAuth();
+  const { logout, currentUser, localIdentity } = useAuth();
   const { t } = useI18n();
   const { setDisabled: setCommandMenuDisabled, registerHandler, unregisterHandler } = useCommandMenu();
   const location = useLocation();
@@ -175,7 +175,8 @@ const Layout = () => {
     { path: "/app/credit-cards", label: t.tabCards, icon: CreditCard },
   ];
 
-  const userName = displayName || currentUser?.email?.split("@")[0] || t.user;
+  const userEmail = localIdentity?.email ?? currentUser?.email;
+  const userName = displayName || userEmail?.split("@")[0] || t.user;
   const userInitial = userName.trim().charAt(0).toUpperCase() || "?";
 
   const navItemClass = (isActive: boolean) =>
@@ -317,7 +318,7 @@ const Layout = () => {
               {!sidebarCollapsed && (
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-content truncate">{userName}</p>
-                  <p className="text-xs text-content-tertiary truncate">{currentUser?.email || ""}</p>
+                  <p className="text-xs text-content-tertiary truncate">{userEmail || ""}</p>
                 </div>
               )}
               <button

@@ -56,8 +56,7 @@ export interface AccountsListResponse {
 }
 
 export function useAccounts(params: ListAccountsParams) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['accounts', params],
@@ -76,8 +75,7 @@ export function useAccounts(params: ListAccountsParams) {
  * Get account by ID
  */
 export function useAccount(accountId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['accounts', accountId],
@@ -93,8 +91,7 @@ export function useAccount(accountId: string) {
  * Get accounts summary
  */
 export function useAccountsSummary(householdId: string) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['accounts', 'summary', householdId],
@@ -117,8 +114,7 @@ export interface AvailableAccountsResponse {
 }
 
 export function useAvailableAccounts(householdId: string, includeInactive = false) {
-  const { currentUser } = useAuth();
-  const isAuthenticated = !!currentUser;
+  const { isAuthenticated } = useAuth();
   
   return useQuery({
     queryKey: ['accounts', 'available', householdId, includeInactive],
