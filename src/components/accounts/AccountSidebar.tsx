@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Account } from '../../types';
 import { getAccountBalance } from '../../utils/accountBalance';
 import { AccountActionsMenu } from '../AccountActionsMenu';
@@ -16,7 +17,7 @@ interface AccountSidebarProps {
   onDelete: (account: Account) => void;
   onAllocate: () => void;
   onDeallocate: () => void;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const AccountSidebar = ({
