@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Transaction } from '../../types';
 import { TransactionActionsMenu } from '../TransactionActionsMenu';
 import { TransactionType, getCategoryColor, getCategoryDisplayName, getCategoryNameFromDisplay, type CustomCategoryInfo } from '../../lib/enums';
@@ -17,7 +18,7 @@ interface TransactionItemProps {
   formatTransactionDescription: (transaction: Transaction) => string;
   getCategoryIcon: (categoryName: string | undefined, customCategories?: Array<{ id: string; name: string; icon?: string | null }>) => React.ComponentType<any>;
   readOnly?: boolean;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const TransactionItem = ({
@@ -34,11 +35,11 @@ export const TransactionItem = ({
   readOnly = false,
   t,
 }: TransactionItemProps) => {
-  const categoryName = transaction.categoryName || getCategoryNameFromDisplay(transaction.category || '', t as unknown as Record<string, string>, customCategories);
+  const categoryName = transaction.categoryName || getCategoryNameFromDisplay(transaction.category || '', { ...t }, customCategories);
   const IconComponent = getCategoryIcon(categoryName, customCategories);
   const isInvoicePayment = transaction.attachmentUrl?.startsWith('invoice_pay:');
   const categoryDisplay = categoryName 
-    ? getCategoryDisplayName(categoryName, t as unknown as Record<string, string>, customCategories)
+    ? getCategoryDisplayName(categoryName, { ...t }, customCategories)
     : t.category;
 
   // Verificar se a transação está atrasada (data <= hoje e pendente)
