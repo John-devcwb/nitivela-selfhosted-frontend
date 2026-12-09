@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { Account } from '../../types';
 import { getAccountBalance } from '../../utils/accountBalance';
 import { Plus, Share2 } from 'lucide-react';
@@ -12,9 +13,9 @@ interface AccountSelectorProps {
   onAddAccount: () => void;
   baseCurrency: string;
   selectedMonth: Date;
-  householdMembers?: Array<{ userId: string; user?: { displayName?: string; email?: string } }>;
+  householdMembers?: Array<{ userId: string; user?: { displayName?: string | null; email?: string } }>;
   currentUserId?: string;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const AccountSelector = ({
