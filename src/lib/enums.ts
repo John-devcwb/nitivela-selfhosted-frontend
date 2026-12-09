@@ -198,7 +198,7 @@ export interface CustomCategoryInfo {
  */
 export function getCategoryDisplayName(
   categoryName: string,
-  translations?: Record<string, string>,
+  translations?: object,
   customCategories?: CustomCategoryInfo[]
 ): string {
   if (isCustomCategoryName(categoryName) && customCategories?.length) {
@@ -209,8 +209,8 @@ export function getCategoryDisplayName(
   }
   const key = CATEGORY_NAME_TO_TRANSLATION_KEY[categoryName as CategoryName];
   if (translations && key) {
-    const translated = (translations as any)[key] || translations[key];
-    if (translated) return translated;
+    const translated: unknown = Object.getOwnPropertyDescriptor(translations, key)?.value;
+    if (typeof translated === 'string' && translated) return translated;
   }
   return CATEGORY_NAME_DISPLAY[categoryName as CategoryName] || categoryName;
 }
@@ -221,7 +221,7 @@ export function getCategoryDisplayName(
  */
 export function getCategoryNameFromDisplay(
   displayName: string,
-  translations?: Record<string, string>,
+  translations?: object,
   customCategories?: CustomCategoryInfo[]
 ): string | undefined {
   if (customCategories?.length) {
@@ -230,7 +230,7 @@ export function getCategoryNameFromDisplay(
   }
   if (translations) {
     for (const [categoryName, translationKey] of Object.entries(CATEGORY_NAME_TO_TRANSLATION_KEY)) {
-      if (translations[translationKey] === displayName) return categoryName;
+      if (Object.getOwnPropertyDescriptor(translations, translationKey)?.value === displayName) return categoryName;
     }
   }
   const entry = Object.entries(CATEGORY_NAME_DISPLAY).find(([, display]) => display === displayName);
@@ -243,7 +243,7 @@ export function getCategoryNameFromDisplay(
  */
 export function toCategoryName(
   value: string | undefined,
-  translations?: Record<string, string>,
+  translations?: object,
   customCategories?: CustomCategoryInfo[]
 ): string | undefined {
   if (!value) return undefined;
