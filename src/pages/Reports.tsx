@@ -107,8 +107,10 @@ const Reports = () => {
         const catName = t.categoryName || 'OTHER_EXPENSES';
         const disp = () => resolveCategoryName(catName);
         
-        const type = (t.type === 'INCOME' || t.type === 'EXPENSE')
-          ? (t.type === 'INCOME' ? TransactionType.INCOME : TransactionType.EXPENSE)
+        const type = t.type === 'TRANSFER' ? TransactionType.TRANSFER
+          : t.type === 'ALLOCATION' ? TransactionType.ALLOCATION
+          : t.type === 'INCOME' ? TransactionType.INCOME
+          : t.type === 'EXPENSE' ? TransactionType.EXPENSE
           : (getCategoriesByType(CategoryType.INCOME).includes(catName as CategoryName) ? TransactionType.INCOME : TransactionType.EXPENSE);
         
         let parsedDate: Date;
@@ -157,7 +159,9 @@ const Reports = () => {
       })
       .filter((x): x is Transaction => x !== null)
       .sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [resolveCategoryName]); = useMemo(() => convertTransactions(transactionsData), [transactionsData, convertTransactions]);
+  }, [resolveCategoryName]);
+
+  const transactions = useMemo(() => convertTransactions(transactionsData), [transactionsData, convertTransactions]);
   const comparisonTransactions = useMemo(() => convertTransactions(comparisonTransactionsData), [comparisonTransactionsData, convertTransactions]);
   const yearsTransactions = useMemo(() => convertTransactions(yearsTransactionsData), [yearsTransactionsData, convertTransactions]);
 
