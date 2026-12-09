@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useTransactions } from '../context/TransactionsContext';
 import { useI18n } from '../context/I18nContext';
 import { useNavigate } from 'react-router-dom';
+import { monthParam } from '../utils/monthRange';
 import { WhatsNewModal, WHATS_NEW_DISMISSED_KEY } from '../components/WhatsNewModal';
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../hooks/api/useUsers';
@@ -366,8 +367,8 @@ const Dashboard = () => {
           incomeChange={incomeChange}
           expenseChange={expenseChange}
           balanceChange={balanceChange}
-          onIncomeClick={() => navigate('/app/transactions?type=INCOME')}
-          onExpenseClick={() => navigate('/app/transactions?type=EXPENSE')}
+          onIncomeClick={() => navigate(`/app/transactions?type=INCOME&month=${monthParam(selectedMonth)}`)}
+          onExpenseClick={() => navigate(`/app/transactions?type=EXPENSE&month=${monthParam(selectedMonth)}`)}
         />
       </section>
 

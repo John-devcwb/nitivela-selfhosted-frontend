@@ -6,6 +6,7 @@ import { useCommandMenu } from '../context/CommandMenuContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useI18n } from '../context/I18nContext';
 import { useSearchParams } from 'react-router-dom';
+import { monthRangeFromParam } from '../utils/monthRange';
 import { formatCurrency, formatDate, formatDateForAPI, parseDateFromAPI } from '../utils/format';
 import { useTransactions, useLoadMoreTransactions } from '../hooks/api/useTransactions';
 import { useRecurringProjections, useExecuteRecurringTransaction, type RecurringProjection } from '../hooks/api/useRecurringTransactions';
@@ -63,7 +64,7 @@ const Transactions = () => {
   const [viewingTransaction, setViewingTransaction] = useState<Transaction | null>(null);
   const [searchInput, setSearchInput] = useState<string>(''); // Input value (updates immediately)
   const [searchTerm, setSearchTerm] = useState<string>(''); // Debounced value (used in query)
-  const [dateRange, setDateRange] = useState<DateRange>({ startDate: null, endDate: null }); // Applied date range (used in query)
+  const [dateRange, setDateRange] = useState<DateRange>(() => monthRangeFromParam(searchParams.get('month')) ?? { startDate: null, endDate: null }); // REC-016: dashboard deep link month
   const [tempDateRange, setTempDateRange] = useState<DateRange>({ startDate: null, endDate: null }); // Temporary date range (while user is selecting)
   // cursor não é mais necessário no estado - é gerenciado pelo React Query cache
   const [activeTab, setActiveTab] = useState<'transactions' | 'scheduled'>('transactions');
