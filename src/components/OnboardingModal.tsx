@@ -38,9 +38,9 @@ interface OnboardingModalProps {
 type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProps) => {
-  const { currentUser } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { theme, setTheme } = useTheme();
-  const { setBaseCurrency, baseCurrency } = useCurrency();
+  const { baseCurrency } = useCurrency();
   const { addAccount, addRecurringTransaction, addBudget, accounts, recurringTransactions, budgets, customCategories } = useTransactions();
   const { getInviteLink, referralCode, loading: referralLoading } = useReferral();
   const { success, error: showError } = useToastContext();
@@ -274,7 +274,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
     // Carregar country e currency
     if (user.country) {
       countryForm.setValue('country', user.country, { shouldValidate: true, shouldDirty: false });
-      const currency = COUNTRY_CURRENCY_MAP[user.country] || user.baseCurrency || 'BRL';
+      const currency = user.baseCurrency || COUNTRY_CURRENCY_MAP[user.country] || 'BRL';
       countryForm.setValue('currency', currency as CurrencyCode, { shouldValidate: true, shouldDirty: false });
     } else if (user.baseCurrency) {
       // Se não tem country mas tem currency, usar a currency
@@ -364,7 +364,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
   };
 
   const handleStep1Submit = async (data: { locale: Locale }) => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
     
     try {
       // Só atualizar se o locale realmente mudou
@@ -387,7 +387,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
   };
 
   const handleStep3Submit = async (data: { country: string; currency: CurrencyCode }) => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
     
     try {
       // Só atualizar se realmente mudou
@@ -395,11 +395,10 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
       if (hasChanges) {
         await updatePreferences.mutateAsync({
           country: data.country,
-          currency: data.currency,
+          baseCurrency: data.currency,
         });
       }
       
-      setBaseCurrency(data.currency);
       analyticsHelpers.logOnboardingStepCompleted(3, 'country_currency');
       handleStepChange(4);
     } catch (error: unknown) {
@@ -409,7 +408,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
   };
 
   const handleStep4Submit = async (data: { displayName: string }) => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
     
     try {
       // Só atualizar se realmente mudou
@@ -620,7 +619,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
   };
 
   const handleComplete = async () => {
-    if (!currentUser) return;
+    if (!isAuthenticated) return;
     
     try {
       await updatePreferences.mutateAsync({ onboardingCompleted: true });

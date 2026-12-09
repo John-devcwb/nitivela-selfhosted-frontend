@@ -1288,7 +1288,8 @@ interface I18nProviderProps {
 }
 
 export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, localIdentity } = useAuth();
+  const sessionUid = localIdentity?.uid ?? currentUser?.uid;
   const { data: user, isLoading: userLoading } = useUser();
   const updatePreferences = useUpdateUserPreferences();
   
@@ -1341,8 +1342,8 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
 
   // Carregar preferências do backend quando o usuário fizer login
   useEffect(() => {
-    if (!currentUser || userLoading) {
-      if (!currentUser) {
+    if (!sessionUid || userLoading) {
+      if (!sessionUid) {
         // Se não estiver logado, usa localStorage como fallback
         const saved = localStorage.getItem('locale');
         if (saved) {
@@ -1355,11 +1356,11 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
 
     if (user?.locale) {
       const backendLocale = user.locale as Locale;
+      lastSavedLocale.current = backendLocale;
       // Só atualizar se for diferente do valor atual
       if (backendLocale !== locale) {
         // Marcar que estamos atualizando do backend para evitar loop
         isUpdatingFromBackend.current = true;
-        lastSavedLocale.current = backendLocale;
         setLocaleState(backendLocale);
         localStorage.setItem('locale', backendLocale);
         // Resetar flag após um pequeno delay
@@ -1369,11 +1370,11 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
       }
     }
     setIsInitialized(true);
-  }, [currentUser, user, userLoading, locale]);
+  }, [sessionUid, user, userLoading, locale]);
 
   // Salvar no backend quando mudar (mas não durante o carregamento inicial ou quando vier do backend)
   useEffect(() => {
-    if (!isInitialized || !currentUser || userLoading || isUpdatingFromBackend.current) return;
+    if (!isInitialized || !sessionUid || userLoading || isUpdatingFromBackend.current) return;
     
     // Não salvar se o valor não mudou desde a última vez que salvamos
     if (lastSavedLocale.current === locale) return;
@@ -1386,7 +1387,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
     }, 500); // Aumentar delay para evitar múltiplas chamadas
 
     return () => clearTimeout(timeoutId);
-  }, [locale, currentUser, isInitialized, userLoading]);
+  }, [locale, sessionUid, isInitialized, userLoading]);
 
   // Salvar no localStorage sempre que o idioma mudar (para todos os usuários)
   useEffect(() => {
@@ -1398,11 +1399,11 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
   const setLocale = useCallback((newLocale: Locale) => {
     setLocaleState(newLocale);
     localStorage.setItem('locale', newLocale);
-    if (currentUser && isInitialized) {
+    if (sessionUid && isInitialized) {
       lastSavedLocale.current = newLocale;
       updatePreferencesRef.current.mutate({ locale: newLocale });
     }
-  }, [currentUser, isInitialized]);
+  }, [sessionUid, isInitialized]);
 
   const value = useMemo(() => ({
     locale,

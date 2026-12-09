@@ -46,6 +46,7 @@ interface NavItem {
 
 const Layout = () => {
   const { logout, currentUser, localIdentity } = useAuth();
+  const sessionUid = localIdentity?.uid ?? currentUser?.uid;
   const { t } = useI18n();
   const { setDisabled: setCommandMenuDisabled, registerHandler, unregisterHandler } = useCommandMenu();
   const location = useLocation();
@@ -70,7 +71,7 @@ const Layout = () => {
   updatePreferencesRef.current = updatePreferences;
   
   const handleRestartOnboarding = useCallback(async () => {
-    if (!currentUser) return;
+    if (!sessionUid) return;
     try {
       await updatePreferencesRef.current.mutateAsync({
         onboardingCompleted: false,
@@ -79,7 +80,7 @@ const Layout = () => {
     } catch (error) {
       // Error restarting onboarding
     }
-  }, [currentUser]);
+  }, [sessionUid]);
 
   // Sincronizar o estado do CMDK com o onboarding
   useEffect(() => {
@@ -100,12 +101,12 @@ const Layout = () => {
 
   // Usar refs para rastrear valores anteriores e evitar loops
   const prevUserRef = useRef<typeof user>();
-  const prevCurrentUserRef = useRef<typeof currentUser>();
+  const previousSessionUid = useRef<string>();
   const hasInitializedRef = useRef(false);
 
   // Verificar se precisa mostrar onboarding e carregar displayName
   useEffect(() => {
-    if (!currentUser) {
+    if (!sessionUid) {
       if (hasInitializedRef.current) return; // Já foi inicializado, não fazer nada
       setCheckingOnboarding(false);
       setDisplayName("");
@@ -116,17 +117,17 @@ const Layout = () => {
 
     // Verificar se user realmente mudou (comparando IDs)
     const userChanged = user?.id !== prevUserRef.current?.id;
-    const currentUserChanged = currentUser?.uid !== prevCurrentUserRef.current?.uid;
+    const sessionChanged = sessionUid !== previousSessionUid.current;
     // Verificar se onboardingCompleted mudou (importante para refazer onboarding)
     const onboardingStatusChanged = user?.onboardingCompleted !== prevUserRef.current?.onboardingCompleted;
     
-    if (!currentUserChanged && !userChanged && !onboardingStatusChanged && hasInitializedRef.current) {
+    if (!sessionChanged && !userChanged && !onboardingStatusChanged && hasInitializedRef.current) {
       return; // Nada mudou, não fazer nada
     }
 
     // Atualizar refs
     prevUserRef.current = user;
-    prevCurrentUserRef.current = currentUser;
+    previousSessionUid.current = sessionUid;
 
     if (user) {
       // Carregar displayName
@@ -144,7 +145,7 @@ const Layout = () => {
     }
     
     hasInitializedRef.current = true;
-  }, [currentUser, user, user?.onboardingCompleted]); // Adicionar user?.onboardingCompleted como dependência
+  }, [sessionUid, user, user?.onboardingCompleted]); // Adicionar user?.onboardingCompleted como dependência
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);

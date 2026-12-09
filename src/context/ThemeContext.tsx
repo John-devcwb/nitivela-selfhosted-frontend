@@ -17,7 +17,8 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, localIdentity } = useAuth();
+  const sessionUid = localIdentity?.uid ?? currentUser?.uid;
   
   // Only fetch user data if authenticated - this prevents queries from running before login
   const { data: user, isLoading: userLoading } = useUser();
@@ -69,8 +70,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   // Carregar preferências do backend quando o usuário fizer login (apenas uma vez)
   useEffect(() => {
-    if (!currentUser || userLoading) {
-      if (!currentUser) {
+    if (!sessionUid || userLoading) {
+      if (!sessionUid) {
         // Se não estiver logado, resetar flag e usa localStorage como fallback
         hasLoadedFromBackend.current = false;
         const saved = localStorage.getItem('theme') as Theme;
@@ -92,11 +93,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     if (!hasLoadedFromBackend.current) {
       if (user?.theme) {
         const backendTheme = user.theme as Theme;
+        lastSavedTheme.current = backendTheme;
         // Só atualizar se for diferente do valor atual
         if (backendTheme !== theme) {
           // Marcar que estamos atualizando do backend para evitar loop
           isUpdatingFromBackend.current = true;
-          lastSavedTheme.current = backendTheme;
           setThemeState(backendTheme);
           localStorage.setItem('theme', backendTheme);
           const root = document.documentElement;
@@ -116,12 +117,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     }
     setIsInitialized(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser, user, userLoading]); // Remover 'theme' das dependências para evitar loops
+  }, [sessionUid, user, userLoading]); // Remover 'theme' das dependências para evitar loops
 
   // Salvar no backend quando mudar (mas não durante o carregamento inicial ou quando vier do backend)
   // Este useEffect é apenas um fallback de segurança - o toggleTheme e setTheme já salvam diretamente
   useEffect(() => {
-    if (!isInitialized || !currentUser || userLoading || isUpdatingFromBackend.current) return;
+    if (!isInitialized || !sessionUid || userLoading || isUpdatingFromBackend.current) return;
     
     // Não salvar se o valor não mudou desde a última vez que salvamos
     if (lastSavedTheme.current === theme) return;
@@ -137,7 +138,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     }, 300); // Reduzir delay para resposta mais rápida
 
     return () => clearTimeout(timeoutId);
-  }, [theme, currentUser, isInitialized, userLoading]);
+  }, [theme, sessionUid, isInitialized, userLoading]);
 
   const setTheme = (newTheme: Theme) => {
     // Prevenir atualização se estiver carregando do backend
@@ -158,7 +159,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     hasLoadedFromBackend.current = true;
     
     // Salvar no backend se o usuário estiver logado (de forma assíncrona)
-    if (currentUser && isInitialized) {
+    if (sessionUid && isInitialized) {
       lastSavedTheme.current = newTheme;
       // Usar requestAnimationFrame para garantir que a UI atualize primeiro
       requestAnimationFrame(() => {
@@ -190,14 +191,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       hasLoadedFromBackend.current = true;
       
       // Track analytics (only if not from backend load)
-      if (currentUser && isInitialized && !isUpdatingFromBackend.current) {
+      if (sessionUid && isInitialized && !isUpdatingFromBackend.current) {
         import('../utils/analytics').then(({ analyticsHelpers }) => {
           analyticsHelpers.logThemeChanged(newTheme);
         });
       }
       
       // Salvar no backend se o usuário estiver logado (de forma assíncrona)
-      if (currentUser && isInitialized) {
+      if (sessionUid && isInitialized) {
         lastSavedTheme.current = newTheme;
         // Usar requestAnimationFrame para garantir que a UI atualize primeiro
         requestAnimationFrame(() => {

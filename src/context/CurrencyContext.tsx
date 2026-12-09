@@ -77,7 +77,8 @@ interface CurrencyProviderProps {
 }
 
 export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, localIdentity } = useAuth();
+  const sessionUid = localIdentity?.uid ?? currentUser?.uid;
   
   // Only fetch user data if authenticated - this prevents queries from running before login
   const { data: user, isLoading: userLoading } = useUser();
@@ -95,8 +96,8 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({ children }) 
 
   // Carregar preferências do backend quando o usuário fizer login
   useEffect(() => {
-    if (!currentUser || userLoading) {
-      if (!currentUser) {
+    if (!sessionUid || userLoading) {
+      if (!sessionUid) {
         // Se não estiver logado, usa localStorage como fallback
         const saved = localStorage.getItem('baseCurrency');
         if (saved) {
@@ -109,11 +110,11 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({ children }) 
 
     if (user?.baseCurrency) {
       const backendCurrency = user.baseCurrency as CurrencyCode;
+      lastSavedCurrency.current = backendCurrency;
       // Só atualizar se for diferente do valor atual
       if (backendCurrency !== baseCurrency) {
         // Marcar que estamos atualizando do backend para evitar loop
         isUpdatingFromBackend.current = true;
-        lastSavedCurrency.current = backendCurrency;
         setBaseCurrencyState(backendCurrency);
         localStorage.setItem('baseCurrency', backendCurrency);
         // Resetar flag após um pequeno delay
@@ -123,11 +124,11 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({ children }) 
       }
     }
     setIsInitialized(true);
-  }, [currentUser, user, userLoading, baseCurrency]);
+  }, [sessionUid, user, userLoading, baseCurrency]);
 
   // Salvar no backend quando mudar (mas não durante o carregamento inicial ou quando vier do backend)
   useEffect(() => {
-    if (!isInitialized || !currentUser || userLoading || isUpdatingFromBackend.current) return;
+    if (!isInitialized || !sessionUid || userLoading || isUpdatingFromBackend.current) return;
     
     // Não salvar se o valor não mudou desde a última vez que salvamos
     if (lastSavedCurrency.current === baseCurrency) return;
@@ -140,16 +141,16 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({ children }) 
     }, 500); // Aumentar delay para evitar múltiplas chamadas
 
     return () => clearTimeout(timeoutId);
-  }, [baseCurrency, currentUser, isInitialized, userLoading]);
+  }, [baseCurrency, sessionUid, isInitialized, userLoading]);
 
   const setBaseCurrency = useCallback((currency: CurrencyCode) => {
     setBaseCurrencyState(currency);
     localStorage.setItem('baseCurrency', currency);
-    if (currentUser && isInitialized) {
+    if (sessionUid && isInitialized) {
       lastSavedCurrency.current = currency;
       updatePreferencesRef.current.mutate({ baseCurrency: currency });
     }
-  }, [currentUser, isInitialized]);
+  }, [sessionUid, isInitialized]);
 
   const getCurrencyInfo = useCallback((): CurrencyInfo => {
     return CURRENCIES[baseCurrency] || CURRENCIES[DEFAULT_CURRENCY];
