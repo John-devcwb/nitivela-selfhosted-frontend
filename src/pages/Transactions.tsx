@@ -49,6 +49,7 @@ const Transactions = () => {
   const { exportToCSV, accounts, deleteTransaction, updateTransaction, customCategories } = useTransactionsContext();
   const { baseCurrency } = useCurrency();
   const { t, locale } = useI18n();
+  const translations = t;
   const { registerHandler, unregisterHandler } = useCommandMenu();
   const { householdId, household } = useDefaultHousehold();
   const { success: showSuccess, error: showError } = useToastContext();
@@ -189,7 +190,7 @@ const Transactions = () => {
             description: t.description,
             amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
             type: t.type === 'TRANSFER' ? TransactionType.TRANSFER : TransactionType.ALLOCATION,
-            category: getCategoryDisplayName(categoryName as string, t as Record<string, string>, customCategories),
+            category: getCategoryDisplayName(categoryName as string, translations, customCategories),
             categoryName: categoryName as string,
             date: parsedDate,
             paid: t.paid,
@@ -237,7 +238,7 @@ const Transactions = () => {
           description: t.description,
           amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
           type: transactionType,
-          category: getCategoryDisplayName(catName, t as Record<string, string>, customCategories),
+          category: getCategoryDisplayName(catName, translations, customCategories),
           categoryName: catName,
           date: parsedDate,
           paid: t.paid,
@@ -260,7 +261,7 @@ const Transactions = () => {
         };
       })
       .filter((t): t is Transaction => t !== null);
-  }, [transactionsData, customCategories]);
+  }, [transactionsData, customCategories, translations]);
   
   const loading = transactionsLoading;
   
