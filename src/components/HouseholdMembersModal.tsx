@@ -20,6 +20,7 @@ import {
 import { useAccounts } from '../hooks/api/useAccounts';
 import { useToastContext } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
+import { useAuthUser } from '../hooks/api/useAuth';
 import { useI18n } from '../context/I18nContext';
 import { useMemo, useState } from 'react';
 import {
@@ -56,6 +57,7 @@ export function HouseholdMembersModal({
 }: HouseholdMembersModalProps) {
   const { success, error: showError } = useToastContext();
   const { currentUser } = useAuth();
+  const { data: authUser } = useAuthUser();
   const { t } = useI18n();
   const { data: members, isLoading: membersLoading } = useHouseholdMembers(householdId);
   const isOwner = userRole === 'OWNER';
@@ -76,7 +78,7 @@ export function HouseholdMembersModal({
   const isLoading = membersLoading || invitesLoading;
 
   // Find current user's membership to check their allowPersonalAccountAccess and sharedAccountIds status
-  const currentUserMembership = members?.find(m => m.userId === currentUser?.uid);
+  const currentUserMembership = authUser ? members?.find(m => m.userId === authUser.id) : undefined;
   
   // Find personal household (oldest household by createdAt)
   const personalHousehold = useMemo(() => {
@@ -112,7 +114,7 @@ export function HouseholdMembersModal({
   }, [currentUserMembership?.sharedAccountIds]);
   
   // Check if this is a shared household (not personal)
-  const isSharedHousehold = personalHousehold && personalHousehold.id !== householdId;
+  const isSharedHousehold = personalHousehold !== null && personalHousehold.id !== householdId;
   
   // Debug logs removed
 
@@ -380,7 +382,7 @@ export function HouseholdMembersModal({
             pendingCount={pendingCount}
             isLoading={isLoading || invitesLoading}
             isOwner={isOwner}
-            currentUser={currentUser}
+            currentUser={authUser ?? null}
             isSharedHousehold={isSharedHousehold}
             getRoleLabel={getRoleLabel}
             onCancelInvite={handleCancelInvite}
