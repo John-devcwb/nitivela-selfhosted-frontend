@@ -1,3 +1,4 @@
+import type { Translations } from '../../context/I18nContext';
 import { DatePicker } from '../DatePicker';
 import { PeriodFiltersMenu } from '../PeriodFiltersMenu';
 import { Tooltip } from '../Tooltip';
@@ -12,7 +13,7 @@ interface DashboardFiltersProps {
   onPeriodFilter: (period: 'thisMonth' | 'lastMonth' | 'thisQuarter' | 'thisYear') => void;
   onBackToCurrentMonth: () => void;
   isCurrentMonth: boolean;
-  t: Record<string, string>;
+  t: Translations;
 }
 
 export const DashboardFilters = ({
