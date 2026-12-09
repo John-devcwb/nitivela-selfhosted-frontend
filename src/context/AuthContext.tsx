@@ -11,6 +11,7 @@ import {
   sendEmailVerification
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
+import { discoverAuthMode, getDiscoveredAuthMode, clearLocalToken } from '../utils/localAuth';
 import { AuthContextType } from '../types';
 import { analyticsHelpers } from '../utils/analytics';
 import { useSyncAuth } from '../hooks/api/useAuth';
@@ -45,6 +46,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   syncAuthRef.current = syncAuth;
 
   const signup = useCallback(async (email: string, password: string, referralCode?: string) => {
+    if (getDiscoveredAuthMode() !== 'firebase') {
+      throw new Error('Authentication provider unavailable');
+    }
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
@@ -66,6 +70,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const login = useCallback(async (email: string, password: string) => {
+    if (getDiscoveredAuthMode() !== 'firebase') {
+      throw new Error('Authentication provider unavailable');
+    }
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
@@ -86,6 +93,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [syncAuth]);
 
   const loginWithGoogle = useCallback(async (referralCode?: string) => {
+    if (getDiscoveredAuthMode() !== 'firebase') {
+      throw new Error('Authentication provider unavailable');
+    }
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
@@ -108,6 +118,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   // Same Firebase provider as the iOS app ("apple.com"), so the account is the same everywhere.
   const loginWithApple = useCallback(async (referralCode?: string) => {
+    if (getDiscoveredAuthMode() !== 'firebase') {
+      throw new Error('Authentication provider unavailable');
+    }
     if (isMaintenanceMode()) {
       throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
     }
@@ -172,7 +185,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
     
     // Fazer logout do Firebase
-    await signOut(auth);
+    clearLocalToken();
+    if (getDiscoveredAuthMode() === 'firebase') await signOut(auth);
+    setCurrentUser(null);
     
     // Forçar limpeza adicional do React Query após logout
     // Isso garante que nenhum dado fique em cache
@@ -190,7 +205,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     let lastSyncedUid: string | null = null;
     let syncTimeout: NodeJS.Timeout | null = null;
     
-    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+    let unsubscribe: (() => void) | undefined;
+    const initialize = async () => {
+      const mode = await discoverAuthMode();
+      if (!isMounted) return;
+      if (mode === 'local') {
+        setCurrentUser(null);
+        setLoading(false);
+        return;
+      }
+      unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       if (!isMounted) return;
       
       // Limpar timeout anterior se existir
@@ -258,6 +282,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       if (isMounted) {
         setLoading(false);
       }
+      });
+    };
+    void initialize().catch(() => {
+      if (isMounted) {
+        setCurrentUser(null);
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -265,7 +296,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       if (syncTimeout) {
         clearTimeout(syncTimeout);
       }
-      unsubscribe();
+      unsubscribe?.();
     };
   }, []); // Remover syncAuth da dependência para evitar loops
 
