@@ -23,8 +23,8 @@ export const getAccountTypeLabel = (type: AccountType, t: Translations): string 
     [ACCOUNT_TYPES.CHECKING]: t.checkingAccount || 'Conta Corrente',
     [ACCOUNT_TYPES.SAVINGS]: t.savingsAccount || 'Conta Poupança',
     [ACCOUNT_TYPES.CREDIT]: t.creditCard || 'Cartão de Crédito',
-    [ACCOUNT_TYPES.CASH]: t.cashAccount || 'Dinheiro',
-    [ACCOUNT_TYPES.INVESTMENT]: t.investmentAccount || 'Investimento',
+    [ACCOUNT_TYPES.CASH]: t.cash || 'Dinheiro',
+    [ACCOUNT_TYPES.INVESTMENT]: t.investment || 'Investimento',
   };
   return labels[type] || type;
 };
