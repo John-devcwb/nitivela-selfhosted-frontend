@@ -101,7 +101,7 @@ export const AccountBasicFields = ({
             {t.accountType}
           </label>
           <div className="block w-full px-3 py-2 border border-line rounded-md shadow-sm bg-gray-50 dark:bg-gray-700 text-content">
-            {getAccountTypeLabel(account.type, t as unknown as Record<string, string>)}
+            {getAccountTypeLabel(account.type, t)}
           </div>
         </div>
       )}
