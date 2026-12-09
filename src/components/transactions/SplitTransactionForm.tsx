@@ -47,7 +47,6 @@ export const SplitTransactionForm = ({
   const { t } = useI18n();
   const { baseCurrency } = useCurrency();
   const [localInputValues, setLocalInputValues] = useState<Record<string, string>>({});
-  const recalculateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasAutoSplit = useRef(false);
   const lastMemberCount = useRef(0);
 
@@ -182,60 +181,8 @@ export const SplitTransactionForm = ({
                           [split.userId]: inputValue
                         }));
                         
-                        if (recalculateTimeoutRef.current) {
-                          clearTimeout(recalculateTimeoutRef.current);
-                        }
-                        
-                        recalculateTimeoutRef.current = setTimeout(() => {
-                          setLocalInputValues(currentLocalValues => {
-                            const currentInputValue = currentLocalValues[split.userId] !== undefined 
-                              ? currentLocalValues[split.userId]
-                              : inputValue;
-                            const rawValueFromInput = currentInputValue.replace(/[^\d,.-]/g, '').replace(',', '.');
-                            const finalAmount = Math.max(0, Math.min(transactionAmount, parseFloat(rawValueFromInput) || 0));
-                            
-                            if (!isNaN(finalAmount)) {
-                              onSplitsChange(prevSplits => {
-                                const currentSplits = [...prevSplits];
-                                currentSplits[index] = { ...split, amount: finalAmount };
-                                
-                                const remaining = transactionAmount - finalAmount;
-                                const otherSplits = currentSplits.filter((_, i) => i !== index);
-                                
-                                if (otherSplits.length > 0 && remaining >= 0) {
-                                  const amountPerOther = remaining / otherSplits.length;
-                                  const roundedAmount = Math.round(amountPerOther * 100) / 100;
-                                  
-                                  let otherIndex = 0;
-                                  for (let i = 0; i < currentSplits.length; i++) {
-                                    if (i !== index) {
-                                      if (otherIndex === otherSplits.length - 1) {
-                                        const totalSoFar = roundedAmount * (otherSplits.length - 1) + finalAmount;
-                                        currentSplits[i] = { ...currentSplits[i], amount: Math.round((transactionAmount - totalSoFar) * 100) / 100 };
-                                      } else {
-                                        currentSplits[i] = { ...currentSplits[i], amount: roundedAmount };
-                                      }
-                                      otherIndex++;
-                                    }
-                                  }
-                                }
-                                
-                                return currentSplits;
-                              });
-                            }
-                            
-                            const newValues = { ...currentLocalValues };
-                            delete newValues[split.userId];
-                            return newValues;
-                          });
-                        }, 800);
                       }}
                       onBlur={(e) => {
-                        if (recalculateTimeoutRef.current) {
-                          clearTimeout(recalculateTimeoutRef.current);
-                          recalculateTimeoutRef.current = null;
-                        }
-                        
                         const inputValue = e.target.value;
                         const rawValue = inputValue.replace(/[^\d,.-]/g, '').replace(',', '.');
                         const newAmount = Math.max(0, Math.min(transactionAmount, parseFloat(rawValue) || 0));
