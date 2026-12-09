@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { splitCents } from '../../utils/splitCents';
 import { Divide, Users, DollarSign } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -60,14 +61,13 @@ export const SplitTransactionForm = ({
     if (activeMembers.length === 0) return;
 
     const totalCents = Math.round(transactionAmount * 100);
-    const baseCents = Math.floor(totalCents / activeMembers.length);
-    const extraCents = totalCents % activeMembers.length;
+    const amounts = splitCents(totalCents, activeMembers.length);
     const newSplits = activeMembers.map((member: HouseholdMember, index: number) => {
       const existingSplit = splits.find(s => s.userId === member.userId);
       const isCurrentUserMember = member.userId === (authUser?.id || currentUser?.uid);
       return {
         userId: member.userId,
-        amount: (baseCents + (index < extraCents ? 1 : 0)) / 100,
+        amount: amounts[index] / 100,
         accountId: existingSplit?.accountId || getDefaultAccountIdForMember(member.userId, isCurrentUserMember),
       };
     });
@@ -183,12 +183,11 @@ export const SplitTransactionForm = ({
                         const remainingCents = Math.round(transactionAmount * 100) - Math.round(roundedAmount * 100);
                         const otherCount = newSplits.length - 1;
                         if (otherCount > 0 && remainingCents >= 0) {
-                          const baseCents = Math.floor(remainingCents / otherCount);
-                          const extraCents = remainingCents % otherCount;
+                          const amounts = splitCents(remainingCents, otherCount);
                           let otherIndex = 0;
                           for (let i = 0; i < newSplits.length; i++) {
                             if (i !== index) {
-                              newSplits[i] = { ...newSplits[i], amount: (baseCents + (otherIndex < extraCents ? 1 : 0)) / 100 };
+                              newSplits[i] = { ...newSplits[i], amount: amounts[otherIndex] / 100 };
                               otherIndex++;
                             }
                           }
