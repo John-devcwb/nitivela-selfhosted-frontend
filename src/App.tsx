@@ -48,13 +48,13 @@ interface PrivateRouteProps {
 }
 
 const PrivateRoute = ({ children }: PrivateRouteProps) => {
-  const { currentUser } = useAuth();
-  return currentUser ? <>{children}</> : <Navigate to="/login" />;
+  const { currentUser, localIdentity } = useAuth();
+  return (currentUser || localIdentity) ? <>{children}</> : <Navigate to="/login" />;
 };
 
 const PublicRoute = ({ children }: PrivateRouteProps) => {
-  const { currentUser } = useAuth();
-  return !currentUser ? <>{children}</> : <Navigate to={postLoginPath()} />;
+  const { currentUser, localIdentity } = useAuth();
+  return !(currentUser || localIdentity) ? <>{children}</> : <Navigate to={postLoginPath()} />;
 };
 
 // Loading fallback component
@@ -148,8 +148,8 @@ class LazyLoadErrorBoundary extends Component<
 }
 
 const LandingRoute = () => {
-  const { currentUser } = useAuth();
-  if (currentUser) {
+  const { currentUser, localIdentity } = useAuth();
+  if (currentUser || localIdentity) {
     return <Navigate to="/app" replace />;
   }
   return <LandingPage />;
