@@ -3,25 +3,26 @@ import { useTransactions } from '../../context/TransactionsContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useI18n } from '../../context/I18nContext';
 import { formatCurrency } from '../../utils/format';
-import { getTransactionsByMonth, getRecurringTransactionsForMonth, getTotalExpense, isInvoicePayment } from '../../utils/calculations';
+import { getTransactionsByPeriod, getRecurringTransactionsForMonth, getTotalExpense, isInvoicePayment } from '../../utils/calculations';
 import { TransactionType } from '../../lib/enums';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { Lock, Zap } from 'lucide-react';
 
 interface FixedVsVariableWidgetProps {
   selectedMonth: Date;
+  periodMonths?: number;
   blurNumbers?: boolean;
 }
 
 const COLORS = ['#5B3DF5', '#12B76A'];
 
-export const FixedVsVariableWidget = ({ selectedMonth, blurNumbers = false }: FixedVsVariableWidgetProps) => {
+export const FixedVsVariableWidget = ({ selectedMonth, periodMonths = 1, blurNumbers = false }: FixedVsVariableWidgetProps) => {
   const { transactions, recurringTransactions } = useTransactions();
   const { baseCurrency } = useCurrency();
   const { t } = useI18n();
 
   const analysis = useMemo(() => {
-    const monthTransactions = getTransactionsByMonth(transactions, selectedMonth);
+    const monthTransactions = getTransactionsByPeriod(transactions, selectedMonth, periodMonths);
     
     // Filtrar apenas transações de despesas (não receitas)
     const expenses = monthTransactions.filter(t => {
@@ -31,7 +32,12 @@ export const FixedVsVariableWidget = ({ selectedMonth, blurNumbers = false }: Fi
     });
 
     // Calcular gastos recorrentes (fixos)
-    const projectedRecurring = getRecurringTransactionsForMonth(recurringTransactions, selectedMonth);
+    const projectedRecurring = Array.from({ length: periodMonths }, (_, i) =>
+      getRecurringTransactionsForMonth(
+        recurringTransactions,
+        new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + i, 1),
+      ),
+    ).flat();
     const recurringExpenses = projectedRecurring.filter(t => {
       return t.type === TransactionType.EXPENSE;
     });
@@ -62,7 +68,7 @@ export const FixedVsVariableWidget = ({ selectedMonth, blurNumbers = false }: Fi
       fixedPercentage,
       variablePercentage,
     };
-  }, [transactions, recurringTransactions, selectedMonth]);
+  }, [transactions, recurringTransactions, selectedMonth, periodMonths]);
 
   const chartData = [
     { name: t.fixedExpenses, value: analysis.fixed },

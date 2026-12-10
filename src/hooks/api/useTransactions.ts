@@ -1013,6 +1013,7 @@ export interface BudgetVsRealized {
 
 export interface DashboardOverviewData {
   summary: DashboardSummary;
+  previousSummary?: DashboardSummary;
   trend: DashboardTrend;
   forecast: DashboardForecast;
   categoryBreakdown: CategoryBreakdown[];
@@ -1025,7 +1026,8 @@ export interface DashboardOverviewData {
 
 export interface DashboardOverviewParams {
   householdId?: string;
-  month: string; // YYYY-MM format
+  month: string; // YYYY-MM format, first month of the period
+  months?: number; // period length: 1 month, 3 quarter, 12 year
 }
 
 /**
@@ -1053,6 +1055,9 @@ export function useDashboardOverview(params: DashboardOverviewParams) {
       const queryParams: Record<string, string> = {
         month: params.month,
       };
+      if (params.months && params.months > 1) {
+        queryParams.months = String(params.months);
+      }
       
       if (params.householdId) {
         queryParams.householdId = params.householdId;

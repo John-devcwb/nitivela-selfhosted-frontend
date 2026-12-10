@@ -71,3 +71,46 @@ export function getSelectedSummary(
     incomeTotal: Math.round(incomeTotal * 100) / 100,
   };
 }
+
+export interface InvoiceReconciliation {
+  expenseCents: number;
+  creditCents: number;
+  paymentCents: number;
+  invoiceTotalCents: number | null;
+  previousBalanceCents: number | null;
+  previousPaymentCents: number | null;
+}
+
+export interface InvoiceAccount {
+  expenseCents: number;
+  creditCents: number;
+  netCents: number;
+  previousBalanceCents: number;
+  previousPaymentCents: number;
+  invoiceTotalCents: number;
+  checkCents: number;
+  matches: boolean;
+}
+
+/**
+ * Conta aberta da fatura: despesas menos creditos e o que entrou nesta
+ * fatura. Somando o saldo anterior e tirando o pagamento anterior, tem
+ * que fechar no total impresso. Sem total impresso, nao inventa conta.
+ */
+export function getInvoiceAccount(r: InvoiceReconciliation): InvoiceAccount | null {
+  if (r.invoiceTotalCents === null) return null;
+  const netCents = r.expenseCents - r.creditCents;
+  const previousBalanceCents = r.previousBalanceCents ?? 0;
+  const previousPaymentCents = r.previousPaymentCents ?? 0;
+  const checkCents = previousBalanceCents - previousPaymentCents + netCents;
+  return {
+    expenseCents: r.expenseCents,
+    creditCents: r.creditCents,
+    netCents,
+    previousBalanceCents,
+    previousPaymentCents,
+    invoiceTotalCents: r.invoiceTotalCents,
+    checkCents,
+    matches: Math.abs(checkCents - r.invoiceTotalCents) <= 1,
+  };
+}

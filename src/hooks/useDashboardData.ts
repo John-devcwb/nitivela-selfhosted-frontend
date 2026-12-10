@@ -19,7 +19,7 @@ const isCreditCard = (accountType: string | AccountType | undefined): boolean =>
  * Main dashboard data hook - uses the new optimized backend endpoint
  * All calculations are done server-side for accuracy and performance
  */
-export function useDashboardData(selectedMonth: Date) {
+export function useDashboardData(selectedMonth: Date, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
@@ -27,6 +27,7 @@ export function useDashboardData(selectedMonth: Date) {
   const { data: dashboardData, isLoading } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
   // Extract data from response with fallbacks
@@ -62,9 +63,11 @@ export function useDashboardData(selectedMonth: Date) {
 
   // Variações só com base anterior real: sem mês anterior com dados,
   // o percentual é null (nunca 100% inventado pelo backend).
-  const previousTotals = previousMonthTotals(
-    dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
-  );
+  const previousTotals = dashboardData?.previousSummary
+    ? { income: dashboardData.previousSummary.totalIncome, expense: dashboardData.previousSummary.totalExpense }
+    : previousMonthTotals(
+        dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
+      );
   const incomeChange = previousTotals ? percentChange(totalIncome, previousTotals.income) : null;
   const expenseChange = previousTotals ? percentChange(totalExpense, previousTotals.expense) : null;
   const previousBalance = previousTotals ? previousTotals.income - previousTotals.expense : 0;
@@ -114,18 +117,21 @@ export function useDashboardForecast(selectedMonth: Date) {
 /**
  * Dashboard trend - uses the new backend endpoint
  */
-export function useDashboardTrend(selectedMonth: Date, _totalIncome: number, _totalExpense: number) {
+export function useDashboardTrend(selectedMonth: Date, _totalIncome: number, _totalExpense: number, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
   const { data: dashboardData } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
-  const previousTotals = previousMonthTotals(
-    dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
-  );
+  const previousTotals = dashboardData?.previousSummary
+    ? { income: dashboardData.previousSummary.totalIncome, expense: dashboardData.previousSummary.totalExpense }
+    : previousMonthTotals(
+        dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
+      );
   const incomeChange = previousTotals && dashboardData
     ? percentChange(dashboardData.summary.totalIncome, previousTotals.income)
     : null;
@@ -258,13 +264,14 @@ export function useAccountBalances() {
 /**
  * Fixed vs Variable expenses - uses the new backend endpoint
  */
-export function useFixedVsVariable(selectedMonth: Date) {
+export function useFixedVsVariable(selectedMonth: Date, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
   const { data: dashboardData } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
   return dashboardData?.fixedVsVariable ?? {
@@ -278,13 +285,14 @@ export function useFixedVsVariable(selectedMonth: Date) {
 /**
  * Budget vs Realized - uses the new backend endpoint
  */
-export function useBudgetVsRealized(selectedMonth: Date) {
+export function useBudgetVsRealized(selectedMonth: Date, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
   const { data: dashboardData } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
   return dashboardData?.budgetVsRealized ?? [];
@@ -293,13 +301,14 @@ export function useBudgetVsRealized(selectedMonth: Date) {
 /**
  * Monthly Comparison - uses the new backend endpoint
  */
-export function useMonthlyComparison(selectedMonth: Date) {
+export function useMonthlyComparison(selectedMonth: Date, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
   const { data: dashboardData } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
   return dashboardData?.monthlyComparison ?? [];
@@ -308,13 +317,14 @@ export function useMonthlyComparison(selectedMonth: Date) {
 /**
  * Balance Evolution - uses the new backend endpoint
  */
-export function useBalanceEvolution(selectedMonth: Date) {
+export function useBalanceEvolution(selectedMonth: Date, months = 1) {
   const { householdId } = useDefaultHousehold();
   const monthStr = format(selectedMonth, 'yyyy-MM');
 
   const { data: dashboardData } = useDashboardOverview({
     householdId: householdId || undefined,
     month: monthStr,
+    months,
   });
 
   return dashboardData?.balanceEvolution ?? [];

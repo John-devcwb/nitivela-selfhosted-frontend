@@ -4,7 +4,7 @@ import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAccounts } from '../hooks/api/useAccounts';
 import { formatCurrency } from '../utils/format';
-import { getSelectedSummary, translateImportError } from '../utils/importPreview';
+import { getInvoiceAccount, getSelectedSummary, translateImportError, type InvoiceReconciliation } from '../utils/importPreview';
 
 /**
  * REC-011 invoice/file import: preview -> confirm.
@@ -29,7 +29,7 @@ interface PreviewRow {
 interface PreviewResult {
   rows: PreviewRow[];
   errors: { line: number; message: string }[];
-  reconciliation: { expectedNetCents: number | null; rowsNetCents: number; reconciles: boolean | null };
+  reconciliation: { expectedNetCents: number | null; rowsNetCents: number; reconciles: boolean | null } & InvoiceReconciliation;
   summary: {
     total: number; new: number; duplicates: number; ambiguous: number;
     payments: number; invalid: number; suggested: number;
@@ -142,6 +142,8 @@ export default function Import() {
     preview.errors.length > 0 || preview.reconciliation.reconciles === false
   );
   const selectedSummary = preview ? getSelectedSummary(preview.rows, selected) : null;
+  const invoiceAccount = preview ? getInvoiceAccount(preview.reconciliation) : null;
+  const cents = (value: number) => formatCurrency(value / 100);
 
   return (
     <div className="space-y-4 p-4">
@@ -220,6 +222,25 @@ export default function Import() {
             {preview.reconciliation.reconciles === false &&
               ' A soma não bate com o total da fatura, então a confirmação fica bloqueada.'}
           </p>
+          {invoiceAccount && (
+            <div className="rounded-lg border border-line p-3 text-sm">
+              <p><strong>Como a conta fecha</strong></p>
+              <ul className="mt-1 space-y-0.5">
+                <li>Despesas desta fatura: {cents(invoiceAccount.expenseCents)}</li>
+                <li>Créditos e estornos: menos {cents(invoiceAccount.creditCents)}</li>
+                <li>Entrou nesta fatura: {cents(invoiceAccount.netCents)}</li>
+                <li>Saldo anterior: mais {cents(invoiceAccount.previousBalanceCents)}</li>
+                <li>Pagamento da fatura anterior: menos {cents(invoiceAccount.previousPaymentCents)}</li>
+                <li><strong>Total desta fatura: {cents(invoiceAccount.invoiceTotalCents)}</strong></li>
+              </ul>
+              <p className="mt-1 opacity-80">
+                É por isso que o total de despesas não é igual ao total da fatura.
+                O pagamento da fatura anterior não entra como receita, porque as compras
+                já contaram no mês em que foram feitas. Se desmarcar linhas, o valor
+                importado muda e aparece na barra no fim da tela.
+              </p>
+            </div>
+          )}
           <p className="rounded-lg bg-surface-sunken p-3 text-sm">
             <strong>Próximo passo:</strong> confira as linhas abaixo, desmarque o que você não quer importar
             e toque em Confirmar importação na barra no fim da tela. A barra acompanha você
@@ -265,7 +286,7 @@ export default function Import() {
                       {row.kind === 'payment' ? 'Pagamento de fatura (não importa)'
                         : row.duplicate ? 'Duplicada'
                         : row.ambiguousDuplicate ? 'Possível duplicada'
-                        : 'Nova'}
+                        : row.type === 'EXPENSE' ? 'Nova despesa' : 'Novo crédito'}
                     </td>
                   </tr>
                 );

@@ -3,6 +3,7 @@ import { useTransactions } from '../context/TransactionsContext';
 import { useI18n } from '../context/I18nContext';
 import { useNavigate } from 'react-router-dom';
 import { monthParam } from '../utils/monthRange';
+import { periodMonths, periodDescription } from '../utils/dashboardPeriod';
 import { useUser } from '../hooks/api/useUsers';
 
 import { DashboardWidgetConfig } from '../components/DashboardWidgetConfig';
@@ -141,7 +142,7 @@ const Dashboard = () => {
     balanceChange,
     previousTotals,
     dashboardData: _dashboardData,
-  } = useDashboardData(selectedMonth);
+  } = useDashboardData(selectedMonth, periodMonths(periodFilter));
 
   const {
     accountBalances,
@@ -149,13 +150,15 @@ const Dashboard = () => {
     totalProjectedBalance,
   } = useAccountBalances();
 
-  const forecast = useDashboardForecast(selectedMonth);
-  const trend = useDashboardTrend(selectedMonth, totalIncome, totalExpense);
+  const monthsInPeriod = periodMonths(periodFilter);
+  // Previsao e do mes atual, mesmo na visao anual ou trimestral.
+  const forecast = useDashboardForecast(monthsInPeriod > 1 ? currentMonth : selectedMonth);
+  const trend = useDashboardTrend(selectedMonth, totalIncome, totalExpense, monthsInPeriod);
   const budgetAlerts = useBudgetAlerts(selectedMonth, categoryData, totalExpense, totalIncome);
 
   // Use data from the optimized backend endpoint
-  const monthlyComparisonFromBackend = useMonthlyComparison(selectedMonth);
-  const balanceEvolutionFromBackend = useBalanceEvolution(selectedMonth);
+  const monthlyComparisonFromBackend = useMonthlyComparison(selectedMonth, monthsInPeriod);
+  const balanceEvolutionFromBackend = useBalanceEvolution(selectedMonth, monthsInPeriod);
 
   // Convert backend format to expected widget format
   const monthlyComparison = useMemo(() => {
@@ -249,6 +252,7 @@ const Dashboard = () => {
         preferencesLoading={preferencesLoading}
         isBlurred={isBlurred}
         selectedMonth={selectedMonth}
+        periodMonths={monthsInPeriod}
         accountBalances={accountBalances}
         trend={trend}
         forecast={forecast}
@@ -320,6 +324,12 @@ const Dashboard = () => {
         />
       </div>
 
+      <p className="mb-3 rounded-lg bg-surface-sunken p-3 text-sm text-content-secondary">
+        {periodDescription(periodFilter, selectedMonth)}{' '}
+        Saldo disponível e cartões mostram a situação de hoje, não do período escolhido.
+        {monthsInPeriod > 1 && ' Fluxo diário e gastos por dia mostram um mês por vez, o primeiro do período. Alertas de orçamento aparecem na visão mensal.'}
+      </p>
+
       {!loading && (
         <IntentOnboarding
           setupOnboardingCompleted={user?.onboardingCompleted === true}
@@ -340,7 +350,9 @@ const Dashboard = () => {
         />
       )}
 
-      <BudgetAlerts budgetAlerts={budgetAlerts} blurNumbers={isBlurred} />
+      {monthsInPeriod === 1 && (
+        <BudgetAlerts budgetAlerts={budgetAlerts} blurNumbers={isBlurred} />
+      )}
 
       <section 
         key={selectedMonth.toString()} 

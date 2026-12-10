@@ -50,6 +50,22 @@ export const getTransactionsByMonth = (transactions: Transaction[] | undefined, 
   });
 };
 
+/** Lancamentos de `months` meses a partir de `date` (1 = mes, 12 = ano). */
+export const getTransactionsByPeriod = (
+  transactions: Transaction[] | undefined,
+  date: Date = new Date(),
+  months = 1,
+): Transaction[] => {
+  if (!transactions || !Array.isArray(transactions)) return [];
+  const start = startOfMonth(date);
+  const end = endOfMonth(addMonths(start, months - 1));
+  return transactions.filter(t => {
+    if (!t || !t.date) return false;
+    const transactionDate = typeof t.date === 'string' ? new Date(t.date) : t.date;
+    return isWithinInterval(transactionDate, { start, end });
+  });
+};
+
 export const getTransactionsByCategory = (transactions: Transaction[] | undefined): CategoryData[] => {
   if (!transactions || !Array.isArray(transactions)) {
     return [];

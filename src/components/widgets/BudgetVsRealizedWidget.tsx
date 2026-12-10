@@ -7,17 +7,18 @@ import { startOfMonth } from 'date-fns';
 import { TransactionType, getCategoryDisplayName, CustomCategoryInfo } from '../../lib/enums';
 import { Target, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { getTransactionsByCategory, getTotalIncome, getTotalExpense } from '../../utils/calculations';
-import { getTransactionsByMonth } from '../../utils/calculations';
+import { getTransactionsByPeriod } from '../../utils/calculations';
 import { isGeneralBudget } from '../../utils/categories';
 import { useCategories } from '../../hooks/api/useCategories';
 import { useDefaultHousehold } from '../../hooks/useDefaultHousehold';
 
 interface BudgetVsRealizedWidgetProps {
   selectedMonth: Date;
+  periodMonths?: number;
   blurNumbers?: boolean;
 }
 
-export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: BudgetVsRealizedWidgetProps) => {
+export const BudgetVsRealizedWidget = ({ selectedMonth, periodMonths = 1, blurNumbers = false }: BudgetVsRealizedWidgetProps) => {
   const { budgets, transactions } = useTransactions();
   const { baseCurrency } = useCurrency();
   const { t } = useI18n();
@@ -38,15 +39,25 @@ export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: B
   };
 
   const budgetData = useMemo(() => {
-    const monthBudgets = budgets.filter((b) => {
+    const periodStart = startOfMonth(selectedMonth);
+    const periodEnd = new Date(periodStart.getFullYear(), periodStart.getMonth() + periodMonths, 1);
+    const inPeriod = budgets.filter((b) => {
       const budgetMonth = startOfMonth(b.month);
-      const selected = startOfMonth(selectedMonth);
-      return budgetMonth.getTime() === selected.getTime();
+      return budgetMonth >= periodStart && budgetMonth < periodEnd;
     });
+    // Orcamento e mensal: no trimestre ou no ano, soma os meses do periodo.
+    const byCategory = new Map<string, (typeof inPeriod)[number]>();
+    for (const b of inPeriod) {
+      const key = `${b.category}|${b.type}`;
+      const existing = byCategory.get(key);
+      if (existing) existing.amount += b.amount;
+      else byCategory.set(key, { ...b });
+    }
+    const monthBudgets = [...byCategory.values()];
 
     if (monthBudgets.length === 0) return [];
 
-    const monthTransactions = getTransactionsByMonth(transactions, selectedMonth);
+    const monthTransactions = getTransactionsByPeriod(transactions, selectedMonth, periodMonths);
     const categoryData = getTransactionsByCategory(monthTransactions);
 
     return monthBudgets.map((budget) => {
@@ -95,7 +106,7 @@ export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: B
       // Se mesmo status, ordenar por porcentagem (maior primeiro)
       return b.percentage - a.percentage;
     });
-  }, [budgets, selectedMonth, transactions]);
+  }, [budgets, selectedMonth, transactions, periodMonths]);
 
   if (budgetData.length === 0) {
     return (

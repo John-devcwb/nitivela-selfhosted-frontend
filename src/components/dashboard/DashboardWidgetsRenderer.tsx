@@ -27,6 +27,7 @@ interface DashboardWidgetsRendererProps {
   preferencesLoading: boolean;
   isBlurred: boolean;
   selectedMonth?: Date;
+  periodMonths?: number;
   // Widget-specific props
   accountBalances?: any;
   trend?: any;
@@ -57,6 +58,7 @@ export const DashboardWidgetsRenderer = ({
   preferencesLoading,
   isBlurred,
   selectedMonth,
+  periodMonths = 1,
   accountBalances,
   trend,
   forecast,
@@ -157,15 +159,17 @@ export const DashboardWidgetsRenderer = ({
         );
       case 'budgetVsRealized':
         return (
-          <BudgetVsRealizedWidget 
+          <BudgetVsRealizedWidget
             selectedMonth={selectedMonth || new Date()}
+            periodMonths={periodMonths}
             blurNumbers={isBlurred}
           />
         );
       case 'fixedVsVariable':
         return (
-          <FixedVsVariableWidget 
+          <FixedVsVariableWidget
             selectedMonth={selectedMonth || new Date()}
+            periodMonths={periodMonths}
             blurNumbers={isBlurred}
           />
         );
