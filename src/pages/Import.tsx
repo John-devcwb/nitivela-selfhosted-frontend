@@ -4,6 +4,7 @@ import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAccounts } from '../hooks/api/useAccounts';
 import { formatCurrency } from '../utils/format';
+import { getSelectedSummary, translateImportError } from '../utils/importPreview';
 
 /**
  * REC-011 invoice/file import: preview -> confirm.
@@ -140,6 +141,7 @@ export default function Import() {
   const blocked = preview !== null && (
     preview.errors.length > 0 || preview.reconciliation.reconciles === false
   );
+  const selectedSummary = preview ? getSelectedSummary(preview.rows, selected) : null;
 
   return (
     <div className="space-y-4 p-4">
@@ -218,9 +220,17 @@ export default function Import() {
             {preview.reconciliation.reconciles === false &&
               ' A soma não bate com o total da fatura, então a confirmação fica bloqueada.'}
           </p>
+          <p className="rounded-lg bg-surface-sunken p-3 text-sm">
+            <strong>Próximo passo:</strong> confira as linhas abaixo, desmarque o que você não quer importar
+            e toque em Confirmar importação na barra no fim da tela. A barra acompanha você
+            enquanto rola a lista.
+          </p>
           {preview.errors.map((e) => (
-            <p key={e.line} className="text-sm text-red-600">Linha {e.line}: {e.message}</p>
+            <p key={e.line} className="text-sm text-red-600">
+              Linha {e.line}: {translateImportError(e.message)}
+            </p>
           ))}
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left">
@@ -262,14 +272,32 @@ export default function Import() {
               })}
             </tbody>
           </table>
-          <button
-            type="button"
-            className="rounded bg-green-600 px-3 py-1 text-white disabled:opacity-50"
-            disabled={!canEdit || busy || blocked || selected.size === 0}
-            onClick={() => void runConfirm()}
-          >
-            Confirmar importação ({selected.size} selecionada(s))
-          </button>
+          </div>
+          <div className="sticky bottom-20 xl:bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-elevated p-3 shadow-floating">
+            <p className="text-sm" aria-live="polite">
+              <strong>{selectedSummary?.count ?? 0} selecionada(s)</strong>
+              {' '}de {preview.summary.total} linha(s)
+              {selectedSummary && selectedSummary.expenseTotal > 0 && (
+                <> · despesas {formatCurrency(selectedSummary.expenseTotal)}</>
+              )}
+              {selectedSummary && selectedSummary.incomeTotal > 0 && (
+                <> · créditos {formatCurrency(selectedSummary.incomeTotal)}</>
+              )}
+              {blocked && (
+                <span className="block text-red-600">
+                  Confirmação bloqueada. Veja o aviso acima da lista.
+                </span>
+              )}
+            </p>
+            <button
+              type="button"
+              className="rounded bg-green-600 px-4 py-2 font-medium text-white disabled:opacity-50"
+              disabled={!canEdit || busy || blocked || selected.size === 0}
+              onClick={() => void runConfirm()}
+            >
+              Confirmar importação
+            </button>
+          </div>
         </div>
       )}
     </div>
