@@ -983,5 +983,18 @@
   "appLockForgotPin": "نسيت رمز PIN",
   "appLockForgotPinHint": "ستسجّل الخروج ثم تدخل من جديد. بعد ذلك يصبح القفل متوقفًا.",
   "debts": "الديون والمبالغ المستردة",
-  "importNav": "استيراد"
+  "importNav": "استيراد",
+  "setupChecklistTitle": "أكمل هذه الخطوات لفتح تحليلاتك",
+  "setupChecklistAccount": "أضف حسابًا أو بطاقة",
+  "setupChecklistIncome": "سجّل دخلك",
+  "setupChecklistExpenses": "استورد كشفًا أو أضف مصروفات",
+  "setupChecklistBudget": "حدّد ميزانية",
+  "setupChecklistDismiss": "إخفاء",
+  "readinessNoPreviousMonth": "لا توجد بيانات من الشهر السابق للمقارنة بعد.",
+  "readinessNeedIncome": "سجّل دخلًا هذا الشهر لفتح هذا التحليل.",
+  "readinessNeedExpenses": "استورد كشفًا أو أضف مصروفات لفتح هذا التحليل.",
+  "readinessNeedCategorized": "صنّف مصروفاتك لفتح هذا التحليل.",
+  "readinessCompetenceNote": "تُحتسب مشتريات البطاقة في شهر الشراء، لا في شهر دفع الفاتورة.",
+  "readinessEmptyMonth": "لا توجد قيود هذا الشهر بعد.",
+  "readinessInsightsTitle": "تظهر الرؤى عندما تتوفر بيانات كافية"
 }

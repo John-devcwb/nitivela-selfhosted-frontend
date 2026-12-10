@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { AccountType, TransactionType } from '../lib/enums';
 import { useDashboardOverview } from './api/useTransactions';
 import { useDefaultHousehold } from './useDefaultHousehold';
+import { percentChange, previousMonthTotals } from '../utils/dashboardReadiness';
 
 // Helper function para verificar se uma conta é cartão de crédito
 const isCreditCard = (accountType: string | AccountType | undefined): boolean => {
@@ -59,10 +60,17 @@ export function useDashboardData(selectedMonth: Date) {
     [categoryData]
   );
 
-  // Trend data from backend
-  const incomeChange = dashboardData?.trend?.incomeChange ?? 0;
-  const expenseChange = dashboardData?.trend?.expenseChange ?? 0;
-  const balanceChange = dashboardData?.trend?.balanceChange ?? 0;
+  // Variações só com base anterior real: sem mês anterior com dados,
+  // o percentual é null (nunca 100% inventado pelo backend).
+  const previousTotals = previousMonthTotals(
+    dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
+  );
+  const incomeChange = previousTotals ? percentChange(totalIncome, previousTotals.income) : null;
+  const expenseChange = previousTotals ? percentChange(totalExpense, previousTotals.expense) : null;
+  const previousBalance = previousTotals ? previousTotals.income - previousTotals.expense : 0;
+  const balanceChange = previousTotals && previousBalance !== 0
+    ? ((totalIncome - totalExpense - previousBalance) / Math.abs(previousBalance)) * 100
+    : null;
 
   return {
     // Summary
@@ -76,6 +84,7 @@ export function useDashboardData(selectedMonth: Date) {
     incomeChange,
     expenseChange,
     balanceChange,
+    previousTotals,
     // Loading state
     isLoading,
     // Raw data for advanced use
@@ -114,11 +123,20 @@ export function useDashboardTrend(selectedMonth: Date, _totalIncome: number, _to
     month: monthStr,
   });
 
-  return dashboardData?.trend ?? {
-    incomeChange: 0,
-    expenseChange: 0,
-    incomeTrend: 'stable' as const,
-    expenseTrend: 'stable' as const,
+  const previousTotals = previousMonthTotals(
+    dashboardData?.monthlyComparison?.map((m) => ({ receita: m.income, despesa: m.expense })),
+  );
+  const incomeChange = previousTotals && dashboardData
+    ? percentChange(dashboardData.summary.totalIncome, previousTotals.income)
+    : null;
+  const expenseChange = previousTotals && dashboardData
+    ? percentChange(dashboardData.summary.totalExpense, previousTotals.expense)
+    : null;
+  return {
+    incomeChange,
+    expenseChange,
+    incomeTrend: incomeChange === null || incomeChange === 0 ? 'stable' as const : incomeChange > 0 ? 'up' as const : 'down' as const,
+    expenseTrend: expenseChange === null || expenseChange === 0 ? 'stable' as const : expenseChange > 0 ? 'up' as const : 'down' as const,
   };
 }
 

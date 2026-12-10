@@ -1075,5 +1075,18 @@
   "appLockForgotPin": "Olvidé el PIN",
   "appLockForgotPinHint": "Cerrarás sesión y volverás a entrar. Después el bloqueo quedará desactivado.",
   "debts": "Deudas y reembolsos",
-  "importNav": "Importar"
+  "importNav": "Importar",
+  "setupChecklistTitle": "Completa estos pasos para desbloquear tus análisis",
+  "setupChecklistAccount": "Registra una cuenta o tarjeta",
+  "setupChecklistIncome": "Registra tus ingresos",
+  "setupChecklistExpenses": "Importa una factura o registra gastos",
+  "setupChecklistBudget": "Define un presupuesto",
+  "setupChecklistDismiss": "Descartar",
+  "readinessNoPreviousMonth": "Aún no hay datos del mes anterior para comparar.",
+  "readinessNeedIncome": "Registra ingresos este mes para desbloquear este análisis.",
+  "readinessNeedExpenses": "Importa una factura o registra gastos para desbloquear este análisis.",
+  "readinessNeedCategorized": "Categoriza tus gastos para desbloquear este análisis.",
+  "readinessCompetenceNote": "Las compras con tarjeta cuentan en el mes de la compra, no en el mes del pago de la factura.",
+  "readinessEmptyMonth": "Aún no hay movimientos este mes.",
+  "readinessInsightsTitle": "Los insights aparecen cuando haya base suficiente"
 }

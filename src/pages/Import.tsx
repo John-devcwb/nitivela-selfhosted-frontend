@@ -144,7 +144,7 @@ export default function Import() {
     <div className="space-y-4 p-4">
       <h1 className="text-xl font-semibold">Importar fatura/arquivo</h1>
       <p className="text-sm opacity-80">
-        Prévia obrigatória antes de confirmar. Pagamento de fatura nunca entra como receita;
+        Prévia obrigatória antes de confirmar. Compras de cartão contam no mês da compra, não no mês do pagamento da fatura — fatura antiga alimenta os meses das compras. Pagamento de fatura nunca entra como receita;
         duplicidade ambígua vem desmarcada para você decidir linha a linha.
       </p>
 

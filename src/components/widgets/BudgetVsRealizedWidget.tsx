@@ -107,7 +107,8 @@ export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: B
           </h2>
         </div>
         <p className="text-sm font-medium text-content-tertiary">
-          {t.noBudgetForMonth}
+          {t.noBudgetForMonth}{' '}
+          <a href="/app/budgets" className="text-brand underline">{t.setupChecklistBudget}</a>
         </p>
       </div>
     );

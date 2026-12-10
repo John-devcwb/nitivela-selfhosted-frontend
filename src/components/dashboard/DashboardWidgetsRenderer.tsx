@@ -40,9 +40,11 @@ interface DashboardWidgetsRendererProps {
   onPreviousMonths: () => void;
   onNextMonths: () => void;
   onResetToCurrent: () => void;
-  incomeChange?: number;
-  expenseChange?: number;
-  balanceChange?: number;
+  incomeChange?: number | null;
+  expenseChange?: number | null;
+  balanceChange?: number | null;
+  previousIncome?: number;
+  previousExpense?: number;
   totalIncome: number;
   totalExpense: number;
   categoryData?: any;
@@ -70,6 +72,8 @@ export const DashboardWidgetsRenderer = ({
   incomeChange,
   expenseChange,
   balanceChange,
+  previousIncome,
+  previousExpense,
   totalIncome,
   totalExpense,
   categoryData,
@@ -143,6 +147,8 @@ export const DashboardWidgetsRenderer = ({
             incomeChange={incomeChange}
             expenseChange={expenseChange}
             balanceChange={balanceChange}
+            previousIncome={previousIncome}
+            previousExpense={previousExpense}
             totalIncome={totalIncome}
             totalExpense={totalExpense}
             categoryData={categoryData}

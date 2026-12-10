@@ -1008,5 +1008,18 @@
   "appLockForgotPin": "PINを忘れた",
   "appLockForgotPinHint": "ログアウトしてから、もう一度ログインします。その後ロックはオフになります。",
   "debts": "債務と返金",
-  "importNav": "インポート"
+  "importNav": "インポート",
+  "setupChecklistTitle": "分析を解放するために完了してください",
+  "setupChecklistAccount": "口座またはカードを登録",
+  "setupChecklistIncome": "収入を記録",
+  "setupChecklistExpenses": "明細をインポートするか支出を追加",
+  "setupChecklistBudget": "予算を設定",
+  "setupChecklistDismiss": "閉じる",
+  "readinessNoPreviousMonth": "比較できる前月のデータがまだありません。",
+  "readinessNeedIncome": "この分析を解放するには今月の収入を記録してください。",
+  "readinessNeedExpenses": "この分析を解放するには明細をインポートするか支出を追加してください。",
+  "readinessNeedCategorized": "この分析を解放するには支出を分類してください。",
+  "readinessCompetenceNote": "カード購入は請求支払月ではなく購入月に計上されます。",
+  "readinessEmptyMonth": "今月の記録はまだありません。",
+  "readinessInsightsTitle": "十分なデータが揃うとインサイトが表示されます"
 }

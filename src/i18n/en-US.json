@@ -1147,5 +1147,18 @@
   "appLockForgotPin": "Forgot PIN",
   "appLockForgotPinHint": "You will sign out and sign in again. After that the lock is turned off.",
   "debts": "Debts & reimbursements",
-  "importNav": "Import"
+  "importNav": "Import",
+  "setupChecklistTitle": "Complete these steps to unlock your analytics",
+  "setupChecklistAccount": "Add an account or card",
+  "setupChecklistIncome": "Record your income",
+  "setupChecklistExpenses": "Import a statement or add expenses",
+  "setupChecklistBudget": "Set a budget",
+  "setupChecklistDismiss": "Dismiss",
+  "readinessNoPreviousMonth": "No previous-month data to compare yet.",
+  "readinessNeedIncome": "Record income this month to unlock this analysis.",
+  "readinessNeedExpenses": "Import a statement or add expenses to unlock this analysis.",
+  "readinessNeedCategorized": "Categorize your expenses to unlock this analysis.",
+  "readinessCompetenceNote": "Card purchases count in the month of purchase, not the month the bill is paid.",
+  "readinessEmptyMonth": "No entries this month yet.",
+  "readinessInsightsTitle": "Insights appear once there is enough data"
 }

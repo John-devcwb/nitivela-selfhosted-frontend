@@ -1075,5 +1075,18 @@
   "appLockForgotPin": "Code PIN oublié",
   "appLockForgotPinHint": "Vous serez déconnecté puis vous vous reconnecterez. Le verrouillage sera alors désactivé.",
   "debts": "Dettes et remboursements",
-  "importNav": "Importer"
+  "importNav": "Importer",
+  "setupChecklistTitle": "Complétez ces étapes pour débloquer vos analyses",
+  "setupChecklistAccount": "Ajoutez un compte ou une carte",
+  "setupChecklistIncome": "Enregistrez vos revenus",
+  "setupChecklistExpenses": "Importez un relevé ou ajoutez des dépenses",
+  "setupChecklistBudget": "Définissez un budget",
+  "setupChecklistDismiss": "Ignorer",
+  "readinessNoPreviousMonth": "Pas encore de données du mois précédent à comparer.",
+  "readinessNeedIncome": "Enregistrez un revenu ce mois-ci pour débloquer cette analyse.",
+  "readinessNeedExpenses": "Importez un relevé ou ajoutez des dépenses pour débloquer cette analyse.",
+  "readinessNeedCategorized": "Catégorisez vos dépenses pour débloquer cette analyse.",
+  "readinessCompetenceNote": "Les achats par carte comptent dans le mois d'achat, pas dans le mois de paiement de la facture.",
+  "readinessEmptyMonth": "Aucune écriture ce mois-ci pour le moment.",
+  "readinessInsightsTitle": "Les insights apparaissent quand la base est suffisante"
 }

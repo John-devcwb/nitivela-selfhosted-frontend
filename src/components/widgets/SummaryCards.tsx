@@ -11,9 +11,9 @@ interface SummaryCardsProps {
   totalAvailableBalance: number;
   loading?: boolean;
   blurNumbers?: boolean;
-  incomeChange?: number;
-  expenseChange?: number;
-  balanceChange?: number;
+  incomeChange?: number | null;
+  expenseChange?: number | null;
+  balanceChange?: number | null;
   onIncomeClick?: () => void;
   onExpenseClick?: () => void;
 }
@@ -63,7 +63,8 @@ export const SummaryCards = ({
   }
 
   // Percent change chip. For expenses, going up is bad, so `invert` flips the color.
-  const TrendChip = ({ value, invert = false }: { value?: number; invert?: boolean }) => {
+  const TrendChip = ({ value, invert = false }: { value?: number | null; invert?: boolean }) => {
+    if (value === null) return <span className="text-xs text-content-tertiary">{t.readinessNoPreviousMonth}</span>;
     if (value === undefined || value === 0) return null;
     const up = value > 0;
     const good = invert ? !up : up;
@@ -80,7 +81,7 @@ export const SummaryCards = ({
   const FlowColumn = ({
     label, value, change, invert, icon: Icon, tint, onClick, ariaLabel,
   }: {
-    label: string; value: number; change?: number; invert?: boolean; icon: typeof ArrowUpRight;
+    label: string; value: number; change?: number | null; invert?: boolean; icon: typeof ArrowUpRight;
     tint: string; onClick?: () => void; ariaLabel?: string;
   }) => (
     <button
@@ -117,7 +118,7 @@ export const SummaryCards = ({
           )}
         </div>
         <MoneyText value={totalAvailableBalance} size="display" animate className="relative mt-2 block break-words text-white" />
-        {balanceChange !== undefined && balanceChange !== 0 && (
+        {balanceChange !== undefined && balanceChange !== null && balanceChange !== 0 && (
           <div className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-sm font-medium text-white ${blurNumbers ? 'demo-blur' : ''}`}>
             {balanceChange > 0 ? <TrendingUp className="h-4 w-4" aria-hidden="true" /> : <TrendingDown className="h-4 w-4" aria-hidden="true" />}
             {t.balanceVsLastMonth.replace('{percent}', Math.abs(balanceChange).toFixed(1))}
@@ -150,7 +151,7 @@ export const SummaryCards = ({
           />
         </div>
 
-        {totalIncome > 0 && (
+        {totalIncome > 0 && totalExpense > 0 && (
           <div className="mt-5 pt-4 border-t border-line-subtle flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-on-soft">
               <PiggyBank className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -171,6 +172,16 @@ export const SummaryCards = ({
               <Badge tone={financialHealthStatus.tone}>{t[financialHealthStatus.labelKey]}</Badge>
             </div>
           </div>
+        )}
+        {totalIncome > 0 && totalExpense === 0 && (
+          <p className="mt-5 pt-4 border-t border-line-subtle text-sm text-content-secondary">
+            {t.readinessNeedExpenses}
+          </p>
+        )}
+        {totalIncome === 0 && totalExpense === 0 && (
+          <p className="mt-5 pt-4 border-t border-line-subtle text-sm text-content-secondary">
+            {t.readinessEmptyMonth} {t.readinessCompetenceNote}
+          </p>
         )}
       </Card>
     </div>

@@ -26,7 +26,7 @@ import {
   SummaryCards,
   BudgetAlerts,
 } from '../components/widgets';
-import { DashboardFilters, DashboardWidgetsRenderer } from '../components/dashboard';
+import { DashboardFilters, DashboardWidgetsRenderer, SetupChecklist } from '../components/dashboard';
 import {
   useDashboardData,
   useDashboardForecast,
@@ -41,7 +41,7 @@ import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCommandMenu } from '../context/CommandMenuContext';
 
 const Dashboard = () => {
-  const { loading } = useTransactions();
+  const { loading, accounts, budgets } = useTransactions();
   const { t } = useI18n();
   const navigate = useNavigate();
   const { isBlurred } = useDemoBlur();
@@ -173,6 +173,7 @@ const Dashboard = () => {
     incomeChange,
     expenseChange,
     balanceChange,
+    previousTotals,
     dashboardData: _dashboardData,
   } = useDashboardData(selectedMonth);
 
@@ -297,6 +298,8 @@ const Dashboard = () => {
         incomeChange={incomeChange}
         expenseChange={expenseChange}
         balanceChange={balanceChange}
+        previousIncome={previousTotals?.income ?? 0}
+        previousExpense={previousTotals?.expense ?? 0}
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         categoryData={categoryData}
@@ -350,6 +353,17 @@ const Dashboard = () => {
           t={t}
         />
       </div>
+
+      {!loading && (
+        <SetupChecklist
+          accountsCount={accounts.length}
+          totalIncome={totalIncome}
+          totalExpense={totalExpense}
+          comparisonIncome={monthlyComparison.reduce((sum, m) => sum + m.receita, 0)}
+          comparisonExpense={monthlyComparison.reduce((sum, m) => sum + m.despesa, 0)}
+          budgetsCount={budgets.length}
+        />
+      )}
 
       <BudgetAlerts budgetAlerts={budgetAlerts} blurNumbers={isBlurred} />
 

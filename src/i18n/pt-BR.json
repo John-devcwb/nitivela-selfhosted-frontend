@@ -1154,5 +1154,18 @@
   "appLockForgotPin": "Esqueci o PIN",
   "appLockForgotPinHint": "Você sai da conta e entra de novo. Depois disso o bloqueio fica desligado.",
   "debts": "Dívidas e reembolsos",
-  "importNav": "Importar"
+  "importNav": "Importar",
+  "setupChecklistTitle": "Complete para liberar suas análises",
+  "setupChecklistAccount": "Cadastre uma conta ou cartão",
+  "setupChecklistIncome": "Registre sua receita",
+  "setupChecklistExpenses": "Importe uma fatura ou lance despesas",
+  "setupChecklistBudget": "Defina um orçamento",
+  "setupChecklistDismiss": "Dispensar",
+  "readinessNoPreviousMonth": "Sem dados do mês anterior para comparar ainda.",
+  "readinessNeedIncome": "Registre uma receita neste mês para liberar esta análise.",
+  "readinessNeedExpenses": "Importe uma fatura ou lance despesas para liberar esta análise.",
+  "readinessNeedCategorized": "Categorize suas despesas para liberar esta análise.",
+  "readinessCompetenceNote": "Compras de cartão contam no mês da compra, não no mês do pagamento da fatura.",
+  "readinessEmptyMonth": "Nenhum lançamento neste mês ainda.",
+  "readinessInsightsTitle": "Insights aparecem quando houver base suficiente"
 }

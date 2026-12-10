@@ -342,6 +342,11 @@ export const SpendingHeatmapWidget = ({
         </div>
       </div>
 
+      {!isLoading && totalSpending === 0 && (
+        <p className="mb-4 text-sm text-content-tertiary">
+          {t.readinessEmptyMonth} {t.readinessCompetenceNote}
+        </p>
+      )}
       <div className="pt-3 border-t border-line flex items-center justify-between">
         <span className="text-xs text-content-tertiary">
           {t.monthlyTotal}:

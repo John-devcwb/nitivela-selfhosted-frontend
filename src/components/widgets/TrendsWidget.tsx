@@ -3,8 +3,8 @@ import { useI18n } from '../../context/I18nContext';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface Trend {
-  incomeChange: number;
-  expenseChange: number;
+  incomeChange: number | null;
+  expenseChange: number | null;
   incomeTrend: 'up' | 'down' | 'stable';
   expenseTrend: 'up' | 'down' | 'stable';
 }
@@ -18,6 +18,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
   const { t } = useI18n();
 
   // Determinar saúde geral da tendência
+  const comparable = trend.incomeChange !== null && trend.expenseChange !== null;
   const overallHealth = useMemo(() => {
     const incomeGood = trend.incomeTrend === 'up' || trend.incomeTrend === 'stable';
     const expenseGood = trend.expenseTrend === 'down' || trend.expenseTrend === 'stable';
@@ -32,9 +33,11 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
         <h2 className="card-title">
           {t.trends}
         </h2>
-        <span className={`text-xs font-medium px-2 py-1 rounded flex-shrink-0 ${overallHealth.bgColor} ${overallHealth.color}`}>
-          {t[overallHealth.labelKey]}
-        </span>
+        {comparable && (
+          <span className={`text-xs font-medium px-2 py-1 rounded flex-shrink-0 ${overallHealth.bgColor} ${overallHealth.color}`}>
+            {t[overallHealth.labelKey]}
+          </span>
+        )}
       </div>
       
       <div className="space-y-3 sm:space-y-4">
@@ -46,7 +49,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
                 <>
                   <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive mr-1.5 sm:mr-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-positive whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
-                    +{Math.abs(trend.incomeChange).toFixed(1)}%
+                    +{Math.abs(trend.incomeChange ?? 0).toFixed(1)}%
                   </span>
                 </>
               )}
@@ -54,11 +57,14 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
                 <>
                   <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative mr-1.5 sm:mr-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-negative whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
-                    -{Math.abs(trend.incomeChange).toFixed(1)}%
+                    -{Math.abs(trend.incomeChange ?? 0).toFixed(1)}%
                   </span>
                 </>
               )}
-              {trend.incomeTrend === 'stable' && (
+              {trend.incomeChange === null && (
+                <span className="text-xs sm:text-sm font-medium text-content-secondary">{t.readinessNoPreviousMonth}</span>
+              )}
+              {trend.incomeChange !== null && trend.incomeTrend === 'stable' && (
                 <>
                   <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary mr-1.5 sm:mr-2" />
                   <span className="text-xs sm:text-sm font-medium text-content-secondary whitespace-nowrap">{t.noChange}</span>
@@ -79,7 +85,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
                 <>
                   <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative mr-1.5 sm:mr-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-negative whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
-                    +{Math.abs(trend.expenseChange).toFixed(1)}%
+                    +{Math.abs(trend.expenseChange ?? 0).toFixed(1)}%
                   </span>
                 </>
               )}
@@ -87,11 +93,14 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
                 <>
                   <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive mr-1.5 sm:mr-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-positive whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
-                    -{Math.abs(trend.expenseChange).toFixed(1)}%
+                    -{Math.abs(trend.expenseChange ?? 0).toFixed(1)}%
                   </span>
                 </>
               )}
-              {trend.expenseTrend === 'stable' && (
+              {trend.expenseChange === null && (
+                <span className="text-xs sm:text-sm font-medium text-content-secondary">{t.readinessNoPreviousMonth}</span>
+              )}
+              {trend.expenseChange !== null && trend.expenseTrend === 'stable' && (
                 <>
                   <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary mr-1.5 sm:mr-2" />
                   <span className="text-xs sm:text-sm font-medium text-content-secondary whitespace-nowrap">{t.noChange}</span>

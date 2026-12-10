@@ -21,7 +21,8 @@ export const SavingsGoalsWidget = ({ blurNumbers = false }: SavingsGoalsWidgetPr
           {t.savingsGoals}
         </h2>
         <div className="py-6 text-center text-sm text-content-tertiary">
-          {t.noSavingsGoals}
+          {t.noSavingsGoals}{' '}
+          <a href="/app/goals" className="text-brand underline">{t.savingsGoals}</a>
         </div>
       </div>
     );

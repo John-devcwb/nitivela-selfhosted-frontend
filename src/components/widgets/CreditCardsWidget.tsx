@@ -63,7 +63,8 @@ export const CreditCardsWidget = ({ accountBalances, blurNumbers = false }: Cred
           {t.creditCards}
         </h2>
         <div className="py-6 text-center text-sm text-content-tertiary">
-          {t.noCreditCardsRegistered}
+          {t.noCreditCardsRegistered}{' '}
+          <a href="/app/credit-cards" className="text-brand underline">{t.setupChecklistAccount}</a>
         </div>
       </div>
     );

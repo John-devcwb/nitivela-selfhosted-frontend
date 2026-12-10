@@ -7,6 +7,7 @@ import { CategoryData } from '../../types';
 import { getCategoryDisplayName, CustomCategoryInfo } from '../../lib/enums';
 import { useCategories } from '../../hooks/api/useCategories';
 import { useDefaultHousehold } from '../../hooks/useDefaultHousehold';
+import { getInsightReadiness, InsightMissing } from '../../utils/dashboardReadiness';
 
 interface Insight {
   id: string;
@@ -17,9 +18,11 @@ interface Insight {
 }
 
 interface InsightsWidgetProps {
-  incomeChange?: number;
-  expenseChange?: number;
-  balanceChange?: number;
+  incomeChange?: number | null;
+  expenseChange?: number | null;
+  balanceChange?: number | null;
+  previousIncome?: number;
+  previousExpense?: number;
   totalIncome: number;
   totalExpense: number;
   categoryData: CategoryData[];
@@ -30,6 +33,8 @@ export const InsightsWidget = ({
   incomeChange,
   expenseChange,
   balanceChange,
+  previousIncome = 0,
+  previousExpense = 0,
   totalIncome,
   totalExpense,
   categoryData,
@@ -68,12 +73,15 @@ export const InsightsWidget = ({
       }
       return '';
     };
+    const readiness = getInsightReadiness({
+      totalIncome, totalExpense, previousIncome, previousExpense, categoryData,
+    });
     const result: Insight[] = [];
     const balance = totalIncome - totalExpense;
     const savingsRate = totalIncome > 0 ? (balance / totalIncome) * 100 : 0;
 
     // 1. Insight sobre Taxa de Poupança (prioridade alta)
-    if (totalIncome > 0) {
+    if (readiness.savingsRate) {
       if (savingsRate >= 20) {
         result.push({
           id: 'excellent-savings-rate',
@@ -110,7 +118,7 @@ export const InsightsWidget = ({
     }
 
     // 2. Insight sobre receita (com contexto mais rico)
-    if (incomeChange !== undefined && incomeChange > 15) {
+    if (readiness.incomeTrend && incomeChange != null && incomeChange > 15) {
       result.push({
         id: 'income-significant-increase',
         type: 'success',
@@ -120,7 +128,7 @@ export const InsightsWidget = ({
           .replace('{percent}', incomeChange.toFixed(1))
           .replace('{amount}', formatCurrency(totalIncome, baseCurrency)),
       });
-    } else if (incomeChange !== undefined && incomeChange < -15) {
+    } else if (readiness.incomeTrend && incomeChange != null && incomeChange < -15) {
       result.push({
         id: 'income-significant-decrease',
         type: 'warning',
@@ -131,7 +139,7 @@ export const InsightsWidget = ({
     }
 
     // 3. Insight sobre despesas (com recomendações)
-    if (expenseChange !== undefined && expenseChange > 20) {
+    if (readiness.expenseTrend && expenseChange != null && expenseChange > 20) {
       // Calculate the excess amount correctly:
       // If expenseChange = ((totalExpense - previousExpense) / previousExpense) * 100
       // Then: excessAmount = totalExpense - previousExpense
@@ -148,7 +156,7 @@ export const InsightsWidget = ({
           .replace('{percent}', expenseChange.toFixed(1))
           .replace('{amount}', formatCurrency(excessAmount, baseCurrency)),
       });
-    } else if (expenseChange !== undefined && expenseChange < -15) {
+    } else if (readiness.expenseTrend && expenseChange != null && expenseChange < -15) {
       result.push({
         id: 'expense-significant-decrease',
         type: 'success',
@@ -159,7 +167,7 @@ export const InsightsWidget = ({
     }
 
     // 4. Insight sobre categoria dominante (mais acionável)
-    if (categoryData.length > 0 && totalExpense > 0) {
+    if (readiness.dominantCategory) {
       const expenseCategories = categoryData
         .filter(c => c.despesa > 0)
         .sort((a, b) => b.despesa - a.despesa);
@@ -195,7 +203,7 @@ export const InsightsWidget = ({
     }
 
     // 5. Insight sobre saldo (com contexto de saúde financeira)
-    if (balance > 0) {
+    if (readiness.emergencyFund && balance > 0) {
       const monthsOfExpenses = totalExpense > 0 ? balance / totalExpense : 0;
       if (monthsOfExpenses >= 3) {
         result.push({
@@ -216,7 +224,7 @@ export const InsightsWidget = ({
             .replace('{plural}', getPluralSuffix(monthsOfExpenses)),
         });
       }
-    } else if (balance < 0 && Math.abs(balance) > totalIncome * 0.1) {
+    } else if (readiness.emergencyFund && balance < 0 && Math.abs(balance) > totalIncome * 0.1) {
       result.push({
         id: 'critical-negative-balance',
         type: 'warning',
@@ -227,8 +235,8 @@ export const InsightsWidget = ({
     }
 
     // 6. Insight sobre crescimento consistente
-    if (incomeChange !== undefined && expenseChange !== undefined && 
-        incomeChange > 5 && expenseChange < 5 && balanceChange !== undefined && balanceChange > 10) {
+    if (readiness.healthyGrowth && incomeChange != null && expenseChange != null &&
+        incomeChange > 5 && expenseChange < 5 && balanceChange != null && balanceChange > 10) {
       result.push({
         id: 'healthy-growth',
         type: 'success',
@@ -243,11 +251,17 @@ export const InsightsWidget = ({
     result.sort((a, b) => priorityOrder[a.type] - priorityOrder[b.type]);
 
     return result.slice(0, 5); // Limitar a 5 insights mais relevantes
-  }, [incomeChange, expenseChange, balanceChange, totalIncome, totalExpense, categoryData, baseCurrency, t, locale, customCategories]);
+  }, [incomeChange, expenseChange, balanceChange, previousIncome, previousExpense, totalIncome, totalExpense, categoryData, baseCurrency, t, locale, customCategories]);
 
-  if (insights.length === 0) {
-    return null;
-  }
+  const readiness = getInsightReadiness({
+    totalIncome, totalExpense, previousIncome, previousExpense, categoryData,
+  });
+  const missingText: Record<InsightMissing, string> = {
+    previousMonth: t.readinessNoPreviousMonth,
+    income: t.readinessNeedIncome,
+    expenses: t.readinessNeedExpenses,
+    categorizedExpenses: t.readinessNeedCategorized,
+  };
 
   const getIconColor = (type: string) => {
     switch (type) {
@@ -284,6 +298,9 @@ export const InsightsWidget = ({
         </h2>
       </div>
       <div className="space-y-3">
+        {insights.length === 0 && (
+          <p className="text-sm text-content-secondary">{t.readinessInsightsTitle}</p>
+        )}
         {insights.map((insight) => {
           const Icon = insight.icon;
           return (
@@ -303,6 +320,9 @@ export const InsightsWidget = ({
             </div>
           );
         })}
+        {readiness.missing.map((missing) => (
+          <p key={missing} className="text-sm text-content-tertiary">{missingText[missing]}</p>
+        ))}
       </div>
     </div>
   );

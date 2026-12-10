@@ -38,6 +38,7 @@ export const MonthlyComparisonWidget = ({
 }: MonthlyComparisonWidgetProps) => {
   const { baseCurrency } = useCurrency();
   const { t } = useI18n();
+  const hasData = monthlyComparison.some((m) => m.receita > 0 || m.despesa > 0);
 
   return (
     <div className="surface-card p-4 sm:p-6 flex flex-col">
@@ -82,6 +83,11 @@ export const MonthlyComparisonWidget = ({
           </button>
         </div>
       </div>
+      {!hasData ? (
+        <p className="py-10 text-center text-sm text-content-tertiary">
+          {t.readinessEmptyMonth} {t.readinessCompetenceNote}
+        </p>
+      ) : (
       <ResponsiveContainer
         width="100%"
         height={200}
@@ -142,6 +148,7 @@ export const MonthlyComparisonWidget = ({
           />
         </BarChart>
       </ResponsiveContainer>
+      )}
     </div>
   );
 };

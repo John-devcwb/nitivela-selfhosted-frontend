@@ -1042,5 +1042,18 @@
   "appLockForgotPin": "Забыли PIN-код?",
   "appLockForgotPinHint": "Вы выйдете из аккаунта и войдёте снова. После этого блокировка будет отключена.",
   "debts": "Долги и возмещения",
-  "importNav": "Импорт"
+  "importNav": "Импорт",
+  "setupChecklistTitle": "Завершите шаги, чтобы открыть аналитику",
+  "setupChecklistAccount": "Добавьте счёт или карту",
+  "setupChecklistIncome": "Запишите доход",
+  "setupChecklistExpenses": "Импортируйте выписку или добавьте расходы",
+  "setupChecklistBudget": "Установите бюджет",
+  "setupChecklistDismiss": "Скрыть",
+  "readinessNoPreviousMonth": "Пока нет данных за прошлый месяц для сравнения.",
+  "readinessNeedIncome": "Запишите доход в этом месяце, чтобы открыть этот анализ.",
+  "readinessNeedExpenses": "Импортируйте выписку или добавьте расходы, чтобы открыть этот анализ.",
+  "readinessNeedCategorized": "Распределите расходы по категориям, чтобы открыть этот анализ.",
+  "readinessCompetenceNote": "Покупки по карте учитываются в месяце покупки, а не в месяце оплаты счёта.",
+  "readinessEmptyMonth": "В этом месяце пока нет записей.",
+  "readinessInsightsTitle": "Инсайты появятся, когда будет достаточно данных"
 }
