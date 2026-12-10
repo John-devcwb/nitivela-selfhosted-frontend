@@ -4,7 +4,12 @@ import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAccounts } from '../hooks/api/useAccounts';
 import { formatCurrency } from '../utils/format';
-import { getInvoiceAccount, getSelectedSummary, translateImportError, type InvoiceReconciliation } from '../utils/importPreview';
+import {
+  getInvoiceAccount, getOpenInvoiceCheck, getSelectedSummary, manualRowsToText,
+  parseBrlToCents, saveOpenInvoicePartial, translateImportError,
+  type InvoiceReconciliation, type ManualOpenInvoiceRow,
+} from '../utils/importPreview';
+import { useI18n } from '../context/I18nContext';
 
 /**
  * REC-011 invoice/file import: preview -> confirm.
@@ -12,7 +17,7 @@ import { getInvoiceAccount, getSelectedSummary, translateImportError, type Invoi
  * Ambiguous duplicates are marked and unchecked by default (the user
  * decides line by line); invoice payment rows are never imported.
  */
-type ImportFormat = 'csv' | 'nubank-csv' | 'nubank-ofx' | 'nubank-pdf' | 'santander-pdf';
+type ImportFormat = 'csv' | 'nubank-csv' | 'nubank-ofx' | 'nubank-pdf' | 'santander-pdf' | 'open-invoice';
 
 interface PreviewRow {
   line: number;
@@ -42,6 +47,7 @@ const FORMAT_LABELS: Record<ImportFormat, string> = {
   'nubank-ofx': 'Nubank OFX',
   'nubank-pdf': 'Nubank fatura PDF',
   'santander-pdf': 'Santander fatura PDF',
+  'open-invoice': 'Fatura aberta',
 };
 
 function detectFormat(fileName: string, bank: 'nubank' | 'santander' | 'generic'): ImportFormat {
@@ -51,7 +57,14 @@ function detectFormat(fileName: string, bank: 'nubank' | 'santander' | 'generic'
   return bank === 'nubank' ? 'nubank-csv' : 'csv';
 }
 
+const OPEN_INVOICE_EXAMPLE = [
+  '10/12/2026 Mercado Exemplo R$ 123,45',
+  '11/12/2026 Farmácia Exemplo 45,90',
+  '12/12/2026 Estorno Exemplo -R$ 20,00',
+].join('\n');
+
 export default function Import() {
+  const { t } = useI18n();
   const { householdId, household } = useDefaultHousehold();
   const { data: accounts } = useAccounts({ householdId: householdId ?? '' });
   const canEdit = household?.role !== 'VIEWER';
@@ -62,6 +75,15 @@ export default function Import() {
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'closed' | 'open'>('closed');
+  const [openEntry, setOpenEntry] = useState<'paste' | 'manual'>('manual');
+  const [pastedText, setPastedText] = useState('');
+  const [openTotal, setOpenTotal] = useState('');
+  const [manualRows, setManualRows] = useState<ManualOpenInvoiceRow[]>([
+    { date: '', description: '', amount: '', credit: false },
+    { date: '', description: '', amount: '', credit: false },
+    { date: '', description: '', amount: '', credit: false },
+  ]);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,13 +108,32 @@ export default function Import() {
     }
   }
 
+  function openInvoiceContent(): string | null {
+    if (openEntry === 'paste') return pastedText.trim() ? pastedText : null;
+    const { text, incomplete } = manualRowsToText(manualRows);
+    if (incomplete > 0) {
+      setError('Tem linha incompleta no lançamento manual. Confira data, descrição e valor de cada linha preenchida.');
+      return null;
+    }
+    return text || null;
+  }
+
   async function runPreview() {
     setBusy(true);
     setError(null);
     try {
-      const response = await apiClient.post<PreviewResult>('/transactions/import/preview', {
-        householdId, accountId, format, content,
-      });
+      const payload = mode === 'open'
+        ? { householdId, accountId, format: 'open-invoice' as ImportFormat, content: openInvoiceContent() ?? '' }
+        : { householdId, accountId, format, content };
+      if (!payload.content) {
+        setError(mode === 'open'
+          ? 'Cole a lista de compras ou preencha as linhas do lançamento manual antes de gerar a prévia.'
+          : 'Escolha o arquivo da fatura antes de gerar a prévia.');
+        return;
+      }
+      setContent(payload.content);
+      if (mode === 'open') setFormat('open-invoice');
+      const response = await apiClient.post<PreviewResult>('/transactions/import/preview', payload);
       const result = response.data!;
       setPreview(result);
       // Default selection: new transaction rows only. Ambiguous duplicates
@@ -130,6 +171,15 @@ export default function Import() {
         `Importados ${r.created} lançamento(s). Duplicados ignorados: ${r.skippedDuplicates}. ` +
         `Ambíguos ignorados: ${r.skippedAmbiguous}. Pagamentos de fatura ignorados: ${r.skippedPayments}.`,
       );
+      if (format === 'open-invoice' && householdId) {
+        const check = getOpenInvoiceCheck(preview.rows, selected, parseBrlToCents(openTotal));
+        saveOpenInvoicePartial(check.complete ? null : {
+          householdId,
+          accountId,
+          missingCents: check.missingCents,
+          updatedAt: new Date().toISOString(),
+        });
+      }
       setPreview(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao confirmar a importação');
@@ -143,6 +193,9 @@ export default function Import() {
   );
   const selectedSummary = preview ? getSelectedSummary(preview.rows, selected) : null;
   const invoiceAccount = preview ? getInvoiceAccount(preview.reconciliation) : null;
+  const openCheck = preview && format === 'open-invoice'
+    ? getOpenInvoiceCheck(preview.rows, selected, parseBrlToCents(openTotal))
+    : null;
   const cents = (value: number) => formatCurrency(value / 100);
 
   return (
@@ -163,6 +216,131 @@ export default function Import() {
         </p>
       )}
 
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tipo de fatura">
+        <button
+          type="button"
+          className={`rounded px-3 py-1 text-sm ${mode === 'closed' ? 'bg-blue-600 text-white' : 'border'}`}
+          onClick={() => { setMode('closed'); setPreview(null); }}
+        >
+          {t.openInvoiceClosed}
+        </button>
+        <button
+          type="button"
+          className={`rounded px-3 py-1 text-sm ${mode === 'open' ? 'bg-blue-600 text-white' : 'border'}`}
+          onClick={() => { setMode('open'); setPreview(null); }}
+        >
+          {t.openInvoiceOpen}
+        </button>
+      </div>
+
+      {mode === 'open' && (
+        <div className="space-y-3 rounded-lg border border-line p-3">
+          <p className="text-sm">{t.openInvoiceHelp}</p>
+          <p className="text-sm opacity-80">{t.openInvoiceSteps}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`rounded px-3 py-1 text-sm ${openEntry === 'manual' ? 'bg-blue-600 text-white' : 'border'}`}
+              onClick={() => setOpenEntry('manual')}
+            >
+              {t.openInvoiceManual}
+            </button>
+            <button
+              type="button"
+              className={`rounded px-3 py-1 text-sm ${openEntry === 'paste' ? 'bg-blue-600 text-white' : 'border'}`}
+              onClick={() => setOpenEntry('paste')}
+            >
+              {t.openInvoicePaste}
+            </button>
+          </div>
+          {openEntry === 'manual' ? (
+            <div className="space-y-2">
+              <p className="text-sm opacity-80">{t.openInvoiceManualHelp}</p>
+              {manualRows.map((row, i) => (
+                <div key={i} className="flex flex-wrap items-end gap-2">
+                  <label className="text-sm">
+                    {t.openInvoiceDate}
+                    <input
+                      type="date"
+                      className="ml-2 rounded border px-2 py-1"
+                      value={row.date}
+                      onChange={(e) => setManualRows((prev) => prev.map((r, j) => j === i ? { ...r, date: e.target.value } : r))}
+                    />
+                  </label>
+                  <label className="text-sm">
+                    {t.openInvoiceDescription}
+                    <input
+                      type="text"
+                      className="ml-2 rounded border px-2 py-1"
+                      value={row.description}
+                      onChange={(e) => setManualRows((prev) => prev.map((r, j) => j === i ? { ...r, description: e.target.value } : r))}
+                    />
+                  </label>
+                  <label className="text-sm">
+                    {t.openInvoiceAmount}
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="123,45"
+                      className="ml-2 w-28 rounded border px-2 py-1"
+                      value={row.amount}
+                      onChange={(e) => setManualRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
+                    />
+                  </label>
+                  <label className="flex items-center gap-1 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={row.credit}
+                      onChange={(e) => setManualRows((prev) => prev.map((r, j) => j === i ? { ...r, credit: e.target.checked } : r))}
+                    />
+                    {t.openInvoiceCredit}
+                  </label>
+                  <button
+                    type="button"
+                    className="rounded border px-2 py-1 text-sm"
+                    onClick={() => setManualRows((prev) => prev.filter((_, j) => j !== i))}
+                  >
+                    {t.openInvoiceRemoveRow}
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="rounded border px-3 py-1 text-sm"
+                onClick={() => setManualRows((prev) => [...prev, { date: '', description: '', amount: '', credit: false }])}
+              >
+                {t.openInvoiceAddRow}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-sm opacity-80">{t.openInvoiceExample}</p>
+              <pre className="rounded bg-surface-sunken p-2 text-xs">{OPEN_INVOICE_EXAMPLE}</pre>
+              <textarea
+                className="w-full rounded border px-2 py-1 text-sm"
+                rows={8}
+                value={pastedText}
+                onChange={(e) => setPastedText(e.target.value)}
+                placeholder={OPEN_INVOICE_EXAMPLE}
+                aria-label={t.openInvoicePaste}
+              />
+            </div>
+          )}
+          <label className="block text-sm">
+            {t.openInvoiceTotalLabel}
+            <input
+              type="text"
+              inputMode="decimal"
+              placeholder="1.234,56"
+              className="ml-2 w-36 rounded border px-2 py-1"
+              value={openTotal}
+              onChange={(e) => setOpenTotal(e.target.value)}
+            />
+          </label>
+          <p className="text-sm opacity-80">{t.openInvoiceTotalHelp}</p>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">
           Conta/cartão
@@ -177,6 +355,7 @@ export default function Import() {
             ))}
           </select>
         </label>
+        {mode === 'closed' && (
         <label className="text-sm">
           Banco/formato
           <select
@@ -189,6 +368,8 @@ export default function Import() {
             <option value="generic">CSV genérico</option>
           </select>
         </label>
+        )}
+        {mode === 'closed' && (
         <label className="text-sm">
           Arquivo da fatura
           <input
@@ -198,13 +379,14 @@ export default function Import() {
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); }}
           />
         </label>
+        )}
         <button
           type="button"
           className="rounded bg-blue-600 px-3 py-1 text-white disabled:opacity-50"
-          disabled={!canEdit || busy || !accountId || !content}
+          disabled={!canEdit || busy || !accountId || (mode === 'closed' && !content)}
           onClick={() => void runPreview()}
         >
-          Gerar prévia ({FORMAT_LABELS[format]})
+          {mode === 'open' ? t.openInvoicePreview : `Gerar prévia (${FORMAT_LABELS[format]})`}
         </button>
       </div>
 
@@ -240,6 +422,18 @@ export default function Import() {
                 importado muda e aparece na barra no fim da tela.
               </p>
             </div>
+          )}
+          {openCheck && (
+            <p className={`rounded-lg border p-3 text-sm ${openCheck.complete ? 'border-green-600' : 'border-amber-500'}`}>
+              {openCheck.totalCents === null
+                ? t.openInvoicePartialNoTotal
+                : openCheck.complete
+                  ? t.openInvoiceComplete
+                  : (openCheck.missingCents ?? 0) > 0
+                    ? t.openInvoicePartialMissing.replace('{amount}', cents(openCheck.missingCents ?? 0))
+                    : t.openInvoiceOver.replace('{amount}', cents(Math.abs(openCheck.missingCents ?? 0)))}
+              {' '}Soma que fica lançada: {cents(openCheck.launchedCents)}.
+            </p>
           )}
           <p className="rounded-lg bg-surface-sunken p-3 text-sm">
             <strong>Próximo passo:</strong> confira as linhas abaixo, desmarque o que você não quer importar
@@ -316,7 +510,7 @@ export default function Import() {
               disabled={!canEdit || busy || blocked || selected.size === 0}
               onClick={() => void runConfirm()}
             >
-              Confirmar importação
+              {format === 'open-invoice' ? t.openInvoiceConfirm : 'Confirmar importação'}
             </button>
           </div>
         </div>

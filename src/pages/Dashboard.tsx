@@ -38,6 +38,7 @@ import { useBudgetAlerts } from '../hooks/useBudgetAlerts';
 import { MonthlyRecapModal, useMonthlyRecapCheck } from '../components/MonthlyRecap';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCommandMenu } from '../context/CommandMenuContext';
+import { readOpenInvoicePartial } from '../utils/importPreview';
 
 const Dashboard = () => {
   const { loading, accounts, budgets } = useTransactions();
@@ -337,6 +338,15 @@ const Dashboard = () => {
           creditCardsCount={accounts.filter((account) => account.type === 'CREDIT').length}
           hasExpenses={totalExpense > 0 || monthlyComparison.some((m) => m.despesa > 0)}
         />
+      )}
+
+      {!loading && readOpenInvoicePartial()?.householdId === householdId && (
+        <p className="mb-3 rounded-lg border border-amber-500 p-3 text-sm">
+          {t.openInvoiceDashboardPartial}{' '}
+          <button type="button" className="underline" onClick={() => navigate('/app/import')}>
+            {t.openInvoiceGoImport}
+          </button>
+        </p>
       )}
 
       {!loading && (

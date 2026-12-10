@@ -610,3 +610,16 @@ export const getProjectedRecurringTransactions = (
   return projected;
 };
 
+
+/** Mes mais recente com lancamento, para Relatorios nao abrir zerado sem dizer onde estao os dados. */
+export const latestTransactionMonth = (transactions: Transaction[] | undefined): Date | null => {
+  if (!transactions || transactions.length === 0) return null;
+  let latest: Date | null = null;
+  for (const t of transactions) {
+    if (!t?.date) continue;
+    const date = typeof t.date === 'string' ? new Date(t.date) : t.date;
+    if (isNaN(date.getTime())) continue;
+    if (!latest || date > latest) latest = date;
+  }
+  return latest ? startOfMonth(latest) : null;
+};

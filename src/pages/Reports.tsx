@@ -10,6 +10,7 @@ import {
   getMonthlyComparison,
   getTransactionsByCategory,
   isInvoicePayment,
+  latestTransactionMonth,
 } from '../utils/calculations';
 import { formatCurrency, parseDateFromAPI } from '../utils/format';
 import { format, startOfYear, endOfYear, startOfMonth, endOfMonth, subMonths, getDay, eachDayOfInterval, isSameDay } from 'date-fns';
@@ -21,6 +22,7 @@ import { useAllTransactions, type Transaction as ApiTransaction } from '../hooks
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCategories } from '../hooks/api/useCategories';
 import { PageHeader } from '../components/PageHeader';
+import { Link } from 'react-router-dom';
 import { ReportsSkeleton } from '../components/PageSkeletons';
 import { DatePicker } from '../components/DatePicker';
 import SelectCombobox from '../components/SelectCombobox';
@@ -229,6 +231,10 @@ const Reports = () => {
   }, [reportType, selectedYear, transactions]);
 
   const currentData = reportType === 'mensal' ? monthTransactions : yearTransactions;
+  const latestMonthWithData = useMemo(
+    () => latestTransactionMonth(yearsTransactions),
+    [yearsTransactions],
+  );
   const totalIncome = getTotalIncome(currentData);
   const totalExpense = getTotalExpense(currentData);
   const balance = getBalance(currentData);
@@ -603,6 +609,26 @@ const Reports = () => {
           )}
         </div>
       </div>
+
+      {currentData.length === 0 && (
+        <p className="mb-6 rounded-lg border border-amber-500 p-3 text-sm">
+          {latestMonthWithData ? t.reportsEmptyPeriod : t.reportsEmptyAll}{' '}
+          {latestMonthWithData ? (
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                setReportType('mensal');
+                setSelectedMonth(latestMonthWithData);
+              }}
+            >
+              {t.reportsGoLatestMonth} ({format(latestMonthWithData, 'MM/yyyy')})
+            </button>
+          ) : (
+            <Link className="underline" to="/app/import">{t.openInvoiceGoImport}</Link>
+          )}
+        </p>
+      )}
 
       {/* Resumo Melhorado */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-8">
