@@ -23,6 +23,17 @@ export interface Translations {
   setupChecklistExpenses: string;
   setupChecklistBudget: string;
   setupChecklistDismiss: string;
+  intentOnboardingTitle: string;
+  intentOnboardingDescription: string;
+  intentOnboardingCardTitle: string;
+  intentOnboardingCardDescription: string;
+  intentOnboardingCashflowTitle: string;
+  intentOnboardingCashflowDescription: string;
+  intentOnboardingSpendingTitle: string;
+  intentOnboardingSpendingDescription: string;
+  intentOnboardingIncomeTitle: string;
+  intentOnboardingIncomeDescription: string;
+  intentOnboardingDontShowAgain: string;
   readinessNoPreviousMonth: string;
   readinessNeedIncome: string;
   readinessNeedExpenses: string;

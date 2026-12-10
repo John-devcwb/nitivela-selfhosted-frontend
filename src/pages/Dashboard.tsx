@@ -26,7 +26,7 @@ import {
   SummaryCards,
   BudgetAlerts,
 } from '../components/widgets';
-import { DashboardFilters, DashboardWidgetsRenderer, SetupChecklist } from '../components/dashboard';
+import { DashboardFilters, DashboardWidgetsRenderer, SetupChecklist, IntentOnboarding } from '../components/dashboard';
 import {
   useDashboardData,
   useDashboardForecast,
@@ -353,6 +353,15 @@ const Dashboard = () => {
           t={t}
         />
       </div>
+
+      {!loading && (
+        <IntentOnboarding
+          setupOnboardingCompleted={user?.onboardingCompleted === true}
+          accountsCount={accounts.length}
+          creditCardsCount={accounts.filter((account) => account.type === 'CREDIT').length}
+          hasExpenses={totalExpense > 0 || monthlyComparison.some((m) => m.despesa > 0)}
+        />
+      )}
 
       {!loading && (
         <SetupChecklist
