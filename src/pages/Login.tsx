@@ -15,6 +15,7 @@ import { sanitizeFirebaseError } from '../utils/errorHandler';
 import { postLoginPath } from '../utils/pendingJoin';
 import { hasFirebaseConfig } from '../config/firebaseConfig';
 import { resolveApiBaseUrl } from '../utils/apiBase';
+import { authErrorMessage, needsLocalSignupPassword } from '../utils/authError';
 
 // Sem config Firebase (modo local) não há login social: o botão Google
 // não pode aparecer prometendo um provedor que não existe neste ambiente.
@@ -78,6 +79,11 @@ const Login = () => {
       return;
     }
 
+    if (!isLogin && needsLocalSignupPassword(data.password, SOCIAL_LOGIN_ENABLED)) {
+      setError(t.signupPasswordMin12);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -91,7 +97,13 @@ const Login = () => {
       if (err?.code === 'ERR_NETWORK' || err?.message === 'Network Error') {
         setError(`Não consegui falar com o backend em ${resolveApiBaseUrl(import.meta.env)}. Confira se ele está rodando (abra ${resolveApiBaseUrl(import.meta.env)}/health) e tente de novo.`);
       } else {
-        setError(sanitizeFirebaseError(err) || t.loginError);
+        setError(authErrorMessage(err, isLogin, {
+          signupInvalid: t.signupInvalidData,
+          signupExists: t.signupEmailInUse,
+          loginInvalid: t.loginInvalidCredentials,
+          tooMany: t.authTooManyAttempts,
+          generic: t.loginError,
+        }));
       }
     } finally {
       setLoading(false);
@@ -187,7 +199,7 @@ const Login = () => {
               </>
             ) : (
               <>
-                {t.loginSignupWithGoogle}{' '}
+                {SOCIAL_LOGIN_ENABLED ? t.loginSignupWithGoogle : t.signupAlreadyHaveAccount}{' '}
                 <button
                   onClick={toggleMode}
                   className="font-semibold text-brand hover:opacity-75"

@@ -716,6 +716,11 @@ export interface Translations {
   googleLoginError: string;
   loginBackToHome: string;
   loginSignupWithGoogle: string;
+  signupPasswordMin12: string;
+  signupInvalidData: string;
+  signupEmailInUse: string;
+  loginInvalidCredentials: string;
+  authTooManyAttempts: string;
   
   // Placeholders
   currencyPlaceholder: string;
