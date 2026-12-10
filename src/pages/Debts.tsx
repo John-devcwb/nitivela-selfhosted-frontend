@@ -7,7 +7,7 @@ import { debtTotals, type DebtLike } from '../utils/debts';
 
 /**
  * REC-015 debts/reimbursements UI. Separate module, manual conciliation:
- * settling records the settlement only — it never creates income/expense
+ * settling only records the settlement. It never creates income/expense
  * and never touches account balances (backend enforces this too).
  */
 interface Debt extends DebtLike {
@@ -152,11 +152,11 @@ export default function Debts() {
                 <tr key={debt.id} className="border-t">
                   <td>{debt.kind === 'RECEIVABLE' ? 'A receber' : 'A pagar'}</td>
                   <td>{debt.counterparty}</td>
-                  <td>{debt.description ?? '—'}</td>
+                  <td>{debt.description ?? 'Sem descrição'}</td>
                   <td>{formatCurrency(debt.amount)}</td>
                   <td>{formatCurrency(debt.settledAmount)}</td>
                   <td>{formatCurrency(debt.remainingAmount)}</td>
-                  <td>{debt.dueDate ? new Date(debt.dueDate).toLocaleDateString('pt-BR') : '—'}</td>
+                  <td>{debt.dueDate ? new Date(debt.dueDate).toLocaleDateString('pt-BR') : 'Sem vencimento'}</td>
                   <td>{STATUS_LABEL[debt.status]}</td>
                   <td>
                     {canEdit && open && (

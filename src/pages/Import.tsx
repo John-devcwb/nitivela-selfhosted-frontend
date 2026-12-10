@@ -145,7 +145,7 @@ export default function Import() {
     <div className="space-y-4 p-4">
       <h1 className="text-xl font-semibold">Importar fatura/arquivo</h1>
       <p className="text-sm opacity-80">
-        Prévia obrigatória antes de confirmar. Compras de cartão contam no mês da compra, não no mês do pagamento da fatura — fatura antiga alimenta os meses das compras. Pagamento de fatura nunca entra como receita;
+        Confira a prévia antes de confirmar. Compra no cartão conta no mês em que foi feita, não no mês do pagamento. Por isso, fatura antiga preenche os meses das compras. Pagamento de fatura nunca entra como receita;
         duplicidade ambígua vem desmarcada para você decidir linha a linha.
       </p>
 
@@ -216,7 +216,7 @@ export default function Import() {
             {preview.summary.suggested} com categoria sugerida.
             {preview.reconciliation.reconciles === true && ' Soma confere com o total da fatura.'}
             {preview.reconciliation.reconciles === false &&
-              ' Soma NÃO confere com o total da fatura — confirmação bloqueada.'}
+              ' A soma não bate com o total da fatura, então a confirmação fica bloqueada.'}
           </p>
           {preview.errors.map((e) => (
             <p key={e.line} className="text-sm text-red-600">Linha {e.line}: {e.message}</p>
@@ -250,7 +250,7 @@ export default function Import() {
                     <td>{row.date}</td>
                     <td>{row.description}</td>
                     <td>{row.type === 'EXPENSE' ? '-' : '+'}{formatCurrency(row.amount)}</td>
-                    <td>{row.suggestedCategoryName ?? '—'}</td>
+                    <td>{row.suggestedCategoryName ?? 'Sem sugestão'}</td>
                     <td>
                       {row.kind === 'payment' ? 'Pagamento de fatura (não importa)'
                         : row.duplicate ? 'Duplicada'
