@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useTransactions } from '../context/TransactionsContext';
 import { useI18n } from '../context/I18nContext';
 import { useToastContext } from '../context/ToastContext';
@@ -11,6 +10,7 @@ import { Account } from '../types';
 import { AccountType } from '../lib/enums';
 import { analyticsHelpers } from '../utils/analytics';
 import { getCreditCardUsage } from '../utils/accountBalance';
+import { createCreditCardSchema } from '../utils/creditCardForm';
 import {
   availableLimitChanged,
   effectiveCardLimit,
@@ -92,15 +92,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
     setIsSharingAccount(isAccountShared);
   }, [isAccountShared]);
 
-  const creditCardSchema = z.object({
-    name: z.string().min(1, t.nameRequired).max(100, t.nameTooLong),
-    color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, t.invalidColor),
-    balance: z.number().optional(),
-    creditLimit: z.number().positive(t.cardLimitMustBePositive).optional(),
-    availableLimit: z.number().min(0, t.availableLimitNegative).optional(),
-    dueDay: z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax).optional(),
-    bestDayOffset: z.number().int().min(1).max(30).optional(),
-  });
+  const creditCardSchema = createCreditCardSchema(t);
 
   const form = useForm<CreditCardFormData>({
     resolver: zodResolver(creditCardSchema),

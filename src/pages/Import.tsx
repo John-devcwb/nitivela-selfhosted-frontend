@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAccounts } from '../hooks/api/useAccounts';
@@ -147,6 +148,16 @@ export default function Import() {
         Prévia obrigatória antes de confirmar. Compras de cartão contam no mês da compra, não no mês do pagamento da fatura — fatura antiga alimenta os meses das compras. Pagamento de fatura nunca entra como receita;
         duplicidade ambígua vem desmarcada para você decidir linha a linha.
       </p>
+
+      {accountList.length === 0 && (
+        <p className="text-sm">
+          Você ainda não tem conta ou cartão cadastrado, e a prévia precisa de um destino.{' '}
+          <Link className="underline" to="/app/accounts">Criar conta bancária</Link>
+          {' ou '}
+          <Link className="underline" to="/app/credit-cards">criar cartão de crédito</Link>
+          {' e voltar aqui.'}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">

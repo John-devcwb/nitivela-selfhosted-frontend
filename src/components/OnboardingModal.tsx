@@ -14,7 +14,7 @@ import { useConfetti } from '../context/ConfettiContext';
 import { analyticsHelpers } from '../utils/analytics';
 import { useUser, useUpdateUserPreferences } from '../hooks/api/useUsers';
 import { addMonths, isSameMonth } from 'date-fns';
-import { ChevronRight, ChevronLeft, Sun, Moon } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Sun, Moon, X } from 'lucide-react';
 import SelectCombobox from './SelectCombobox';
 import { useTheme } from '../context/ThemeContext';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
@@ -669,6 +669,17 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
     }
   };
 
+  // Dismissing must always be possible: this overlay covers the whole app,
+  // so without an exit a new user cannot reach accounts/cards/import at all.
+  const handleDismiss = async () => {
+    try {
+      await updatePreferences.mutateAsync({ onboardingCompleted: true });
+    } catch {
+      // Even if saving fails, let the user into the app for this session.
+    }
+    onComplete();
+  };
+
   const canGoBack = currentStep > 1;
   // Removido canSkip - quando há dados existentes, o botão "Próximo" já faz a mesma coisa
   // O botão "Pular" só aparece no step 8 (último passo)
@@ -684,16 +695,24 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
       aria-labelledby="onboarding-title"
     >
       <div className="relative w-full max-w-2xl bg-surface-elevated max-h-[90vh] overflow-y-auto rounded-2xl shadow-floating ring-1 ring-line-subtle animate-modal-panel">
-        {/* Header - sem botão de fechar */}
+        {/* Header */}
         <div className="sticky top-0 bg-surface-elevated border-b border-line px-6 py-4 z-10">
             <div className="flex items-center justify-between">
               <h2 id="onboarding-title" className="text-2xl font-bold text-content">
                 {t.welcome}
               </h2>
-              <div className="flex items-center space-x-2" aria-hidden="true">
-                <span className="text-sm text-content-tertiary">
+              <div className="flex items-center space-x-2">
+                <span className="text-sm text-content-tertiary" aria-hidden="true">
                   {currentStep} {t.of} 8
                 </span>
+                <button
+                  type="button"
+                  onClick={handleDismiss}
+                  aria-label={t.close}
+                  className="text-content-tertiary hover:opacity-70 transition-opacity p-1"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
               </div>
             </div>
             {currentStep === 1 && (
