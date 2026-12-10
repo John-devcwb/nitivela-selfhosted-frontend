@@ -40,7 +40,7 @@ export const STATIC_PAGE_META: Record<string, PageMeta> = {
   '/support': {
     title: 'Suporte | Nitivela',
     description:
-      'Tire suas dúvidas sobre o Nitivela, fale com a gente por e-mail ou na comunidade do Discord.',
+      'Tire suas dúvidas sobre o Nitivela.',
     canonicalPath: '/support',
   },
 };

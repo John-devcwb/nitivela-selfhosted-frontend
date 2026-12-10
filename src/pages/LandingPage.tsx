@@ -16,7 +16,6 @@ import { useCurrency, CurrencyCode } from '../context/CurrencyContext';
 import { formatCurrency } from '../utils/format';
 import SelectCombobox from '../components/SelectCombobox';
 import RectaMark from '../components/RectaMark';
-import { APP_STORE_URL, COMMUNITY_URL, GOOGLE_PLAY_URL, FEEDBACK_BOARD_URL, OTHER_APPS, SUPPORT_EMAIL } from '../constants/links';
 
 const LandingPage = () => {
   const { t, locale, setLocale } = useI18n();
@@ -286,17 +285,6 @@ const LandingPage = () => {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 lg:pt-24 lg:pb-28" aria-label={t.landingHeroSectionAriaLabel}>
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
             <div className="animate-fade-in-left">
-              <a
-                href={APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-ink-soft border border-ink/10 dark:border-white/10 pl-2 pr-3.5 py-1 text-sm font-medium mb-6 hover:border-brand-400 transition-colors"
-                onClick={() => analyticsHelpers.logLandingNavClicked('app_store_badge')}
-              >
-                <span className="h-2 w-2 rounded-full bg-lime ring-4 ring-lime/30" aria-hidden="true" />
-                {t.landingNowOnIphone}
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              </a>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl !font-semibold !tracking-tight leading-[1.05] mb-6 animate-fade-in-up animate-delay-100">
                 <span className="block">
                   {t.landingHeroTitle.split(' ').slice(0, -1).join(' ')}
@@ -310,14 +298,13 @@ const LandingPage = () => {
                 {t.landingHeroSubtitle}
               </p>
               <div className="animate-fade-in-up animate-delay-300">
-                <StoreBadges t={t} location="hero" />
                 <Link
                   to={primaryCta.to}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 dark:text-paper/70 hover:text-brand-600 dark:hover:text-brand-400 transition-colors group"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white px-7 py-3 text-base font-medium transition-all duration-200 hover:scale-[1.03] active:scale-95 group"
                   onClick={() => analyticsHelpers.logLandingCtaClicked('hero', !!currentUser)}
                 >
-                  {currentUser ? t.landingGoToApp : t.landingOrUseWeb}
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 rtl:rotate-180 transition-transform" aria-hidden="true" />
+                  {primaryCta.label}
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 rtl:rotate-180 transition-transform" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -327,7 +314,7 @@ const LandingPage = () => {
                 <div className="relative mx-auto w-[78%] rounded-t-[2.6rem] border-[7px] border-b-0 border-ink bg-ink overflow-hidden translate-y-2">
                   <img
                     src={heroScreenshot}
-                    alt={t.landingAppScreenshotAlt}
+                    alt={t.landingSeoTitle}
                     width={660}
                     height={1434}
                     className="block w-full h-auto rounded-t-[2.1rem] max-h-[520px] object-cover object-top"
@@ -545,23 +532,22 @@ const LandingPage = () => {
               {t.landingMobileDescription}
             </p>
             <div className={`relative flex flex-col items-center transition-opacity duration-700 ${isCtaVisible ? 'opacity-100 animate-fade-in-up animate-delay-400' : 'opacity-0'}`}>
-              <StoreBadges t={t} location="final_cta" centered />
               <Link
                 to={primaryCta.to}
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white transition-colors group"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-brand-700 px-7 py-3 text-base font-semibold transition-all duration-200 hover:scale-[1.03] active:scale-95 group"
                 onClick={() => analyticsHelpers.logLandingCtaClicked('final_cta', !!currentUser)}
               >
-                {currentUser ? t.landingGoToApp : t.landingOrUseWeb}
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 rtl:rotate-180 transition-transform" aria-hidden="true" />
+                {primaryCta.label}
+                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 rtl:rotate-180 transition-transform" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer: same structure as the other oprimo.dev product sites (brand, product, legal, more apps, rights) */}
+      {/* Footer */}
       <footer className="bg-ink text-paper/70 border-t border-white/5 pt-14 pb-9">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div>
             <p className="mark-hover flex w-fit items-center gap-2.5 text-paper">
               <RectaMark className="h-5 w-auto text-paper" topColor="#8F7BFF" />
@@ -582,13 +568,8 @@ const LandingPage = () => {
           </div>
 
           <FooterColumn title={t.footerProduct}>
-            <li><a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>App Store</a></li>
-            <li><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>Google Play</a></li>
             <li><Link to={currentUser ? '/app' : '/login'} className={footerLink}>{t.footerWebApp}</Link></li>
             <li><Link to="/support" className={footerLink}>{t.footerSupport}</Link></li>
-            <li><a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>{t.community}</a></li>
-            <li><a href={FEEDBACK_BOARD_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>{t.feedbackBoardNav}</a></li>
-            <li><a href={`mailto:${SUPPORT_EMAIL}`} className={footerLink}>{SUPPORT_EMAIL}</a></li>
           </FooterColumn>
 
           <FooterColumn title={t.footerLegal}>
@@ -596,19 +577,11 @@ const LandingPage = () => {
             <li><Link to="/terms" className={footerLink}>{t.footerTerms}</Link></li>
           </FooterColumn>
 
-          <FooterColumn title={t.footerMoreApps}>
-            {OTHER_APPS.map((app) => (
-              <li key={app.name}>
-                <a href={app.href} target="_blank" rel="noopener" className={footerLink}>{app.name}</a>
-                <span className="block text-[12.5px] text-paper/45">{t[app.blurbKey]}</span>
-              </li>
-            ))}
-          </FooterColumn>
         </div>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
           <p className="border-t border-white/10 pt-5 text-[13px] text-paper/45">
-            © {new Date().getFullYear()} PRIMODEV CONSULTORIA EM TI LTDA · oprimo.dev
+            © {new Date().getFullYear()} Nitivela
           </p>
         </div>
       </footer>
@@ -633,55 +606,14 @@ const LandingPage = () => {
   );
 };
 
-type LandingTranslations = ReturnType<typeof useI18n>['t'];
-
 const footerLink = 'text-[14.5px] text-paper/70 hover:text-paper hover:underline underline-offset-2 transition-colors';
 
-/** A titled link list in the footer, same typography as the other oprimo.dev sites. */
+/** A titled link list in the footer. */
 const FooterColumn = ({ title, children }: { title: string; children: ReactNode }) => (
   <nav aria-label={title}>
     <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-paper/45">{title}</h2>
     <ul className="space-y-2.5">{children}</ul>
   </nav>
-);
-
-/**
- * App Store and Google Play links, styled like the official badges: dark pill, store glyph,
- * two text lines.
- */
-const StoreBadges = ({ t, location, centered = false }: { t: LandingTranslations; location: string; centered?: boolean }) => (
-  <div className={`flex flex-wrap gap-3 ${centered ? 'justify-center' : ''}`}>
-    <a
-      href={APP_STORE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-3 rounded-2xl bg-ink dark:bg-black text-white ps-4 pe-5 py-2.5 ring-1 ring-white/10 dark:ring-white/20 transition-transform duration-200 hover:scale-[1.03] active:scale-95"
-      onClick={() => analyticsHelpers.logLandingNavClicked(`app_store_${location}`)}
-    >
-      <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current" aria-hidden="true">
-        <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
-      </svg>
-      <span className="flex flex-col text-start leading-tight">
-        <span className="text-[11px] opacity-80">{t.landingDownloadOn}</span>
-        <span className="text-lg font-semibold -mt-0.5">App Store</span>
-      </span>
-    </a>
-    <a
-      href={GOOGLE_PLAY_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-3 rounded-2xl bg-ink dark:bg-black text-white ps-4 pe-5 py-2.5 ring-1 ring-white/10 dark:ring-white/20 transition-transform duration-200 hover:scale-[1.03] active:scale-95"
-      onClick={() => analyticsHelpers.logLandingNavClicked(`google_play_${location}`)}
-    >
-      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-        <path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" />
-      </svg>
-      <span className="flex flex-col text-start leading-tight">
-        <span className="text-[11px] opacity-80">{t.landingGetItOn}</span>
-        <span className="text-lg font-semibold -mt-0.5">Google Play</span>
-      </span>
-    </a>
-  </div>
 );
 
 export default LandingPage;

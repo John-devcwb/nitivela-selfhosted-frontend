@@ -32,8 +32,6 @@ import {
   Tag,
   Pencil,
   Plus,
-  MessageSquare,
-  ExternalLink,
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import packageJson from "../../package.json";
@@ -64,7 +62,6 @@ import {
   useDeleteCategory,
 } from "../hooks/api/useCategories";
 import { CategoryType } from "../lib/enums";
-import { FEEDBACK_BOARD_URL } from "../constants/links";
 import {
   deleteUser,
   GoogleAuthProvider,
@@ -911,27 +908,6 @@ const SettingsPage = () => {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Feedback */}
-      <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
-        <h2 className="card-title mb-4 flex items-center">
-          <MessageSquare className="h-5 w-5 mr-2" aria-hidden="true" />
-          {t.feedbackBoardTitle}
-        </h2>
-        <p className="text-sm font-light text-content-tertiary mb-4">
-          {t.feedbackBoardDescription}
-        </p>
-        <a
-          href={FEEDBACK_BOARD_URL}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-brand-fill text-white hover:bg-brand-fill-hover"
-        >
-          <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-          {t.feedbackBoardLink}
-          <span className="sr-only"> {t.feedbackBoardOpensInNewTab}</span>
-        </a>
       </div>
 
       {/* Resetar Conta do Nitivela */}

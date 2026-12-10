@@ -6,7 +6,6 @@ import {
   List,
   House,
   ChartPie,
-  ArrowUpRight,
   Ellipsis,
   LogOut,
   Menu,
@@ -19,20 +18,16 @@ import {
   HandCoins,
   User,
   Settings,
-  MessageSquare,
   MessageCircle,
-  Lightbulb,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
-import MobileBanner from "./MobileBanner";
 import RectaMark from "./RectaMark";
 import { OnboardingModal } from "./OnboardingModal";
 import { VerificationModal } from "./VerificationModal";
 import { FeedbackModal } from "./FeedbackModal";
 import { useUser, useUpdateUserPreferences } from "../hooks/api/useUsers";
-import { COMMUNITY_URL, FEEDBACK_BOARD_URL } from "../constants/links";
 import { useCommandMenu } from "../context/CommandMenuContext";
 import { HouseholdSelector } from "./HouseholdSelector";
 import { InvitesNotification } from "./InvitesNotification";
@@ -164,10 +159,6 @@ const Layout = () => {
     { path: "/app/settings", label: t.settings, icon: Settings },
   ];
 
-  const externalItems: NavItem[] = [
-    { path: COMMUNITY_URL, label: t.community, icon: MessageSquare, external: true },
-    { path: FEEDBACK_BOARD_URL, label: t.feedbackBoardNav, icon: Lightbulb, external: true },
-  ];
 
   // Phone tab bar (like the iOS tab bar): the most used destinations plus "More", which opens the full menu.
   const tabItems: NavItem[] = [
@@ -259,28 +250,6 @@ const Layout = () => {
             <div className="my-3 mx-3 border-t border-line-subtle" />
 
             <div className="space-y-0.5">
-              {externalItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <a
-                    key={item.path}
-                    href={item.path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setSidebarOpen(false)}
-                    className={navItemClass(false)}
-                    title={sidebarCollapsed ? item.label : undefined}
-                  >
-                    <Icon aria-hidden="true" strokeWidth={1.9} className="h-5 w-5 flex-shrink-0 text-content-tertiary group-hover:text-content-secondary" />
-                    {sidebarCollapsed ? <span className="sr-only">{item.label}</span> : (
-                      <span className="flex-1 truncate">{item.label}</span>
-                    )}
-                    {!sidebarCollapsed && <ArrowUpRight className="h-3.5 w-3.5 text-content-tertiary" aria-hidden="true" />}
-                    <span className="sr-only"> {t.feedbackBoardOpensInNewTab}</span>
-                  </a>
-                );
-              })}
-
               {/* Feedback Button */}
               <button
                 onClick={() => {
@@ -387,9 +356,6 @@ const Layout = () => {
             <Outlet />
           </div>
         </main>
-
-        {/* Mobile Banner */}
-        <MobileBanner />
 
         {/* Tab bar (phones and tablets) */}
         <nav

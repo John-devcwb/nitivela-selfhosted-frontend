@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Mail, MessageCircle, HelpCircle, FileText, Shield } from 'lucide-react';
+import { ArrowLeft, HelpCircle, FileText, Shield } from 'lucide-react';
 
 const Support = () => {
   return (
@@ -158,52 +158,6 @@ const Support = () => {
                   Acesse as Configurações e vá até a seção "Segurança". Lá você pode alterar sua senha. 
                   Se você esqueceu sua senha, use a opção "Esqueci minha senha" na página de login.
                 </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Contact Section */}
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold text-content mb-6 flex items-center">
-              <MessageCircle className="h-8 w-8 mr-3 text-brand" />
-              Entre em Contato
-            </h2>
-
-            <div className="bg-brand-soft rounded-lg p-8 border border-primary-200 dark:border-primary-800">
-              <p className="text-content-secondary leading-relaxed mb-6">
-                Não encontrou a resposta que procurava? Nossa equipe está pronta para ajudar! 
-                Entre em contato conosco através dos canais abaixo:
-              </p>
-
-              <div className="space-y-4">
-                <div className="flex items-start">
-                  <Mail className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-semibold text-content mb-1">
-                      E-mail de Suporte
-                    </h3>
-                    <p className="text-content-secondary">
-                      Envie um e-mail para nossa equipe de suporte. Responderemos o mais rápido possível, 
-                      geralmente em até 24 horas úteis.
-                    </p>
-                    <p className="text-brand font-medium mt-2">
-                      apps@oprimo.dev
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start pt-4 border-t border-primary-200 dark:border-primary-800">
-                  <MessageCircle className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-semibold text-content mb-1">
-                      Feedback e Sugestões
-                    </h3>
-                    <p className="text-content-secondary">
-                      Tem uma ideia para melhorar o Nitivela? Adoraríamos ouvir! Use o modal de feedback 
-                      dentro do aplicativo (disponível no menu de comandos) ou envie um e-mail.
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
           </section>

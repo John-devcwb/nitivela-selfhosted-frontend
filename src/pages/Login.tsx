@@ -13,6 +13,12 @@ import { createSchemas, LoginFormData } from '../schemas';
 import { useI18n } from '../context/I18nContext';
 import { sanitizeFirebaseError } from '../utils/errorHandler';
 import { postLoginPath } from '../utils/pendingJoin';
+import { hasFirebaseConfig } from '../config/firebaseConfig';
+import { resolveApiBaseUrl } from '../utils/apiBase';
+
+// Sem config Firebase (modo local) não há login social: o botão Google
+// não pode aparecer prometendo um provedor que não existe neste ambiente.
+const SOCIAL_LOGIN_ENABLED = hasFirebaseConfig(import.meta.env);
 
 const Login = () => {
   const location = useLocation();
@@ -82,7 +88,11 @@ const Login = () => {
       }
       navigate(postLoginPath());
     } catch (err: any) {
-      setError(sanitizeFirebaseError(err) || t.loginError);
+      if (err?.code === 'ERR_NETWORK' || err?.message === 'Network Error') {
+        setError(`Não consegui falar com o backend em ${resolveApiBaseUrl(import.meta.env)}. Confira se ele está rodando (abra ${resolveApiBaseUrl(import.meta.env)}/health) e tente de novo.`);
+      } else {
+        setError(sanitizeFirebaseError(err) || t.loginError);
+      }
     } finally {
       setLoading(false);
     }
@@ -195,6 +205,8 @@ const Login = () => {
             </div>
           )}
 
+          {SOCIAL_LOGIN_ENABLED && (
+          <>
           {/* Social login: Apple first, then Google */}
           <div className="space-y-3">
             {APPLE_SIGNIN_ENABLED && (
@@ -249,6 +261,9 @@ const Login = () => {
               </span>
             </div>
           </div>
+
+          </>
+          )}
 
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-3">

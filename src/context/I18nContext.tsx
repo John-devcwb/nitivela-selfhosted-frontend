@@ -24,7 +24,6 @@ export interface Translations {
   reports: string;
   settings: string;
   logout: string;
-  community: string;
   
   // Common
   save: string;
@@ -702,16 +701,10 @@ export interface Translations {
   noGoalsRegistered: string;
   
   // Mobile Banner
-  mobileBannerTitle: string;
-  mobileBannerMessage: string;
-  mobileBannerAndroidTitle: string;
-  mobileBannerAndroidMessage: string;
   continueWithApple: string;
   continueWithGoogle: string;
   appleLoginError: string;
   socialAccountExists: string;
-  mobileBannerCta: string;
-  mobileBannerPlayCta: string;
   
   // Referrals
   copyInviteLink: string;
@@ -812,27 +805,15 @@ export interface Translations {
   footerTagline: string;
   footerProduct: string;
   footerLegal: string;
-  footerMoreApps: string;
   footerSupport: string;
   footerTerms: string;
   footerPrivacy: string;
   footerWebApp: string;
-  blurbEngine: string;
-  blurbDock: string;
-  blurbRec: string;
-  blurbNotchy: string;
-  blurbCameraMan: string;
-  blurbDailyNotch: string;
   landingSeoTitle: string;
   landingSeoDescription: string;
   landingNavAriaLabel: string;
   landingMainContentAriaLabel: string;
   landingHeroSectionAriaLabel: string;
-  landingDownloadOn: string;
-  landingGetItOn: string;
-  landingOrUseWeb: string;
-  landingNowOnIphone: string;
-  landingAppScreenshotAlt: string;
   landingMobileTitle: string;
   landingMobileDescription: string;
   versionUpdateTitle: string;
@@ -915,17 +896,11 @@ export interface Translations {
   feedbackSubmitting: string;
   feedbackSuccess: string;
   feedbackError: string;
-  feedbackBoardTitle: string;
-  feedbackBoardDescription: string;
-  feedbackBoardLink: string;
-  feedbackBoardOpensInNewTab: string;
-  feedbackBoardNav: string;
   
   // What's New Modal
   whatsNewTitle: string;
   whatsNewV06Intro: string;
   whatsNewV06LookTitle: string;
-  whatsNewV06Look1: string;
   whatsNewV06Look2: string;
   whatsNewV06Look3: string;
   whatsNewV06EasierTitle: string;
@@ -933,10 +908,6 @@ export interface Translations {
   whatsNewV06Easier2: string;
   whatsNewV06Easier3: string;
   whatsNewV06Easier4: string;
-  whatsNewV06AppleTitle: string;
-  whatsNewV06AppleText: string;
-  whatsNewV06IphoneTitle: string;
-  whatsNewV06IphoneText: string;
   whatsNewIntro: string;
   whatsNewTransactionsTitle: string;
   whatsNewTransactions1: string;

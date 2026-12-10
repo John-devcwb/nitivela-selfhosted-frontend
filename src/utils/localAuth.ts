@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:3000';
+import { resolveApiBaseUrl } from './apiBase';
+
+const baseURL = resolveApiBaseUrl(import.meta.env);
 const client = axios.create({ baseURL, timeout: 30000 });
 const TOKEN_KEY = 'nitivela-local-token';
 const EMAIL_KEY = 'nitivela-local-email';
