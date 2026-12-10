@@ -4,7 +4,7 @@
  */
 
 const BLOCKED =
-  'Ela impede a confirmação, porque importar sem entender uma linha deixaria os valores errados.';
+  'Ela impede a confirmação, porque importar sem entender uma linha deixaria os valores errados. Baixe a fatura de novo no banco e tente outra vez. Se a linha continuar, ela precisa de conferência antes de importar.';
 
 export function translateImportError(message: string): string {
   if (/Invalid Santander PDF row/i.test(message)) {
