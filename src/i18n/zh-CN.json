@@ -1007,5 +1007,6 @@
   "appLockTooManyAttempts": "尝试次数过多。请在 {seconds} 秒后重试。",
   "appLockForgotPin": "忘记 PIN",
   "appLockForgotPinHint": "你将退出账户并重新登录。之后锁定会被关闭。",
-  "debts": "债务与报销"
+  "debts": "债务与报销",
+  "importNav": "导入"
 }

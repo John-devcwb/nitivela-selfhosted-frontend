@@ -1074,5 +1074,6 @@
   "appLockTooManyAttempts": "Trop de tentatives. Réessayez dans {seconds} s.",
   "appLockForgotPin": "Code PIN oublié",
   "appLockForgotPinHint": "Vous serez déconnecté puis vous vous reconnecterez. Le verrouillage sera alors désactivé.",
-  "debts": "Dettes et remboursements"
+  "debts": "Dettes et remboursements",
+  "importNav": "Importer"
 }

@@ -174,11 +174,15 @@ export default function Import() {
             <option value="generic">CSV genérico</option>
           </select>
         </label>
-        <input
-          type="file"
-          accept=".csv,.ofx,.pdf"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); }}
-        />
+        <label className="text-sm">
+          Arquivo da fatura
+          <input
+            type="file"
+            accept=".csv,.ofx,.pdf"
+            className="ml-2"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); }}
+          />
+        </label>
         <button
           type="button"
           className="rounded bg-blue-600 px-3 py-1 text-white disabled:opacity-50"

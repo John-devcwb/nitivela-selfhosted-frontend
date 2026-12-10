@@ -16,6 +16,7 @@ export interface Translations {
   // Navigation
   dashboard: string;
   transactions: string;
+  importNav: string;
   budgets: string;
   recurring: string;
   accounts: string;

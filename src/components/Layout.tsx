@@ -16,6 +16,7 @@ import {
   CreditCard,
   PiggyBank,
   HandCoins,
+  Upload,
   User,
   Settings,
   MessageCircle,
@@ -149,6 +150,7 @@ const Layout = () => {
   const navItems: NavItem[] = [
     { path: "/app", label: t.dashboard, icon: House },
     { path: "/app/transactions", label: t.transactions, icon: List },
+    { path: "/app/import", label: t.importNav, icon: Upload },
     { path: "/app/accounts", label: t.accounts, icon: Wallet },
     { path: "/app/credit-cards", label: `${t.creditCards}`, icon: CreditCard },
     { path: "/app/recurring", label: t.recurring, icon: Repeat },

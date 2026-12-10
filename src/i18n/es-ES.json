@@ -1074,5 +1074,6 @@
   "appLockTooManyAttempts": "Demasiados intentos. Vuelve a intentarlo en {seconds} s.",
   "appLockForgotPin": "Olvidé el PIN",
   "appLockForgotPinHint": "Cerrarás sesión y volverás a entrar. Después el bloqueo quedará desactivado.",
-  "debts": "Deudas y reembolsos"
+  "debts": "Deudas y reembolsos",
+  "importNav": "Importar"
 }

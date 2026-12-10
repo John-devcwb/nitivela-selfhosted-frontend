@@ -1153,5 +1153,6 @@
   "appLockTooManyAttempts": "Muitas tentativas. Tente de novo em {seconds} s.",
   "appLockForgotPin": "Esqueci o PIN",
   "appLockForgotPinHint": "Você sai da conta e entra de novo. Depois disso o bloqueio fica desligado.",
-  "debts": "Dívidas e reembolsos"
+  "debts": "Dívidas e reembolsos",
+  "importNav": "Importar"
 }

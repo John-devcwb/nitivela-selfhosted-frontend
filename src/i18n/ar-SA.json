@@ -982,5 +982,6 @@
   "appLockTooManyAttempts": "محاولات كثيرة جدًا. حاول مرة أخرى بعد {seconds} ث.",
   "appLockForgotPin": "نسيت رمز PIN",
   "appLockForgotPinHint": "ستسجّل الخروج ثم تدخل من جديد. بعد ذلك يصبح القفل متوقفًا.",
-  "debts": "الديون والمبالغ المستردة"
+  "debts": "الديون والمبالغ المستردة",
+  "importNav": "استيراد"
 }

@@ -1146,5 +1146,6 @@
   "appLockTooManyAttempts": "Too many attempts. Try again in {seconds} s.",
   "appLockForgotPin": "Forgot PIN",
   "appLockForgotPinHint": "You will sign out and sign in again. After that the lock is turned off.",
-  "debts": "Debts & reimbursements"
+  "debts": "Debts & reimbursements",
+  "importNav": "Import"
 }
