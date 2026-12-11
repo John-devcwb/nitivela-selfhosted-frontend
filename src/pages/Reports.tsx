@@ -68,21 +68,21 @@ const Reports = () => {
   }, []);
 
   // Buscar transações do período necessário (sem limite - busca todas)
-  const transactionsData = useAllTransactions({
+  const { transactions: transactionsData, isLoading: periodLoading } = useAllTransactions({
     householdId: householdId || undefined,
     startDate: dateRange.startDate,
     endDate: dateRange.endDate,
   });
 
   // Buscar transações dos últimos 12 meses para monthlyComparison (sem limite)
-  const comparisonTransactionsData = useAllTransactions({
+  const { transactions: comparisonTransactionsData } = useAllTransactions({
     householdId: householdId || undefined,
     startDate: comparisonDateRange.startDate,
     endDate: comparisonDateRange.endDate,
   });
 
   // Buscar transações dos últimos 5 anos para availableYears (sem limite)
-  const yearsTransactionsData = useAllTransactions({
+  const { transactions: yearsTransactionsData } = useAllTransactions({
     householdId: householdId || undefined,
     startDate: yearsDateRange.startDate,
     endDate: yearsDateRange.endDate,
@@ -610,7 +610,7 @@ const Reports = () => {
         </div>
       </div>
 
-      {currentData.length === 0 && (
+      {currentData.length === 0 && !periodLoading && (
         <p className="mb-6 rounded-lg border border-amber-500 p-3 text-sm">
           {latestMonthWithData ? t.reportsEmptyPeriod : t.reportsEmptyAll}{' '}
           {latestMonthWithData ? (

@@ -272,12 +272,19 @@ export function useAllTransactions(params: ListTransactionsParams) {
   }), [params]);
 
   // Initial query
-  const { data: initialData } = useTransactions(baseParams);
+  const { data: initialData, isLoading: isInitialLoading } = useTransactions(baseParams);
 
   // State to accumulate all transactions
   const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasLoadedAll, setHasLoadedAll] = useState(false);
+
+  // Reset when params change
+  useEffect(() => {
+    setAllTransactions([]);
+    setHasLoadedAll(false);
+    setIsLoadingMore(false);
+  }, [baseParams.householdId, baseParams.startDate, baseParams.endDate, baseParams.month]);
 
   // Load initial data
   useEffect(() => {
@@ -325,14 +332,7 @@ export function useAllTransactions(params: ListTransactionsParams) {
     loadAllPages();
   }, [initialData, hasLoadedAll, isLoadingMore, baseParams, loadMoreMutation, isAuthenticated]);
 
-  // Reset when params change
-  useEffect(() => {
-    setAllTransactions([]);
-    setHasLoadedAll(false);
-    setIsLoadingMore(false);
-  }, [baseParams.householdId, baseParams.startDate, baseParams.endDate, baseParams.month]);
-
-  return allTransactions;
+  return { transactions: allTransactions, isLoading: isInitialLoading || isLoadingMore };
 }
 
 /**
