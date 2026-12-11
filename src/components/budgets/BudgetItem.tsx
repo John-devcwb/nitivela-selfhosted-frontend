@@ -73,6 +73,9 @@ export const BudgetItem = ({
               <div className="text-xs text-content-tertiary tabular-nums">
                 {budget.percentage.toFixed(1)}% {t.used}
               </div>
+              {budget.spent === 0 && (
+                <p className="text-xs text-content-secondary">{t.budgetNoSpendingHint}</p>
+              )}
             </div>
           </div>
         </div>

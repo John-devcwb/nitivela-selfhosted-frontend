@@ -1023,6 +1023,7 @@
   "reject": "Rejeitar",
   "noMembersFound": "Nenhum membro encontrado",
   "noBudgetForThisMonth": "Nenhum orçamento definido para este mês",
+  "budgetNoSpendingHint": "Nenhum gasto nesta categoria neste mês. O realizado soma as despesas da mesma categoria no mês da compra. Confira a categoria e a data em Transações.",
   "monthlyRecapTitle": "Seu {month}",
   "monthlyRecapWelcome": "Seu Recap Mensal",
   "monthlyRecapSubtitle": "Vamos ver como foi seu mês financeiro!",

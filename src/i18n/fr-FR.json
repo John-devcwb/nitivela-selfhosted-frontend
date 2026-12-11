@@ -958,6 +958,7 @@
   "reject": "Refuser",
   "noMembersFound": "Aucun membre trouvé",
   "noBudgetForThisMonth": "Aucun budget défini pour ce mois",
+  "budgetNoSpendingHint": "Aucune dépense dans cette catégorie ce mois-ci. Le réalisé additionne les dépenses de la même catégorie au mois de l’achat. Vérifiez la catégorie et la date dans Transactions.",
   "monthlyRecapTitle": "Votre {month}",
   "monthlyRecapWelcome": "Votre Récapitulatif Mensuel",
   "monthlyRecapSubtitle": "Voyons comment s'est passé votre mois financier !",

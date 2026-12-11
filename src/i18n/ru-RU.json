@@ -955,6 +955,7 @@
   "reject": "Отклонить",
   "noMembersFound": "Участники не найдены",
   "noBudgetForThisMonth": "Бюджет на этот месяц не задан",
+  "budgetNoSpendingHint": "В этом месяце нет расходов в этой категории. Факт суммирует расходы той же категории в месяце покупки. Проверьте категорию и дату в транзакциях.",
   "reportFinancialReport": "Финансовый Отчет",
   "reportTypeMonthly": "Месячный",
   "reportTypeYearly": "Годовой",

@@ -921,6 +921,7 @@
   "reject": "拒否",
   "noMembersFound": "メンバーが見つかりません",
   "noBudgetForThisMonth": "今月の予算が設定されていません",
+  "budgetNoSpendingHint": "今月、このカテゴリの支出はありません。実績は購入した月の同じカテゴリの支出を合計します。取引でカテゴリと日付を確認してください。",
   "reportFinancialReport": "財務レポート",
   "reportTypeMonthly": "月次",
   "reportTypeYearly": "年次",

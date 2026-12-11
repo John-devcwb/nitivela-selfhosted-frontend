@@ -1001,6 +1001,7 @@
   "reject": "Reject",
   "noMembersFound": "No members found",
   "noBudgetForThisMonth": "No budget set for this month",
+  "budgetNoSpendingHint": "No spending in this category this month. Actuals add up expenses in the same category in the month of purchase. Check the category and date in Transactions.",
   "monthlyRecapTitle": "Your {month}",
   "monthlyRecapWelcome": "Your Monthly Recap",
   "monthlyRecapSubtitle": "Let's see how your financial month went!",

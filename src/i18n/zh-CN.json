@@ -921,6 +921,7 @@
   "reject": "拒绝",
   "noMembersFound": "未找到成员",
   "noBudgetForThisMonth": "本月未设置预算",
+  "budgetNoSpendingHint": "本月此类别没有支出。实际金额汇总购买当月同一类别的支出。请在交易中检查类别和日期。",
   "reportFinancialReport": "财务报告",
   "reportTypeMonthly": "月度",
   "reportTypeYearly": "年度",

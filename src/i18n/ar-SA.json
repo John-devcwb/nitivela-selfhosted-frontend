@@ -896,6 +896,7 @@
   "reject": "رفض",
   "noMembersFound": "لم يتم العثور على أعضاء",
   "noBudgetForThisMonth": "لم يتم تحديد ميزانية لهذا الشهر",
+  "budgetNoSpendingHint": "لا توجد مصروفات في هذه الفئة هذا الشهر. يجمع المحقق مصروفات الفئة نفسها في شهر الشراء. تحقق من الفئة والتاريخ في المعاملات.",
   "reportFinancialReport": "التقرير المالي",
   "reportTypeMonthly": "شهري",
   "reportTypeYearly": "سنوي",

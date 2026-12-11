@@ -1181,6 +1181,7 @@ export interface Translations {
   reject: string;
   noMembersFound: string;
   noBudgetForThisMonth: string;
+  budgetNoSpendingHint: string;
 
   // Monthly Recap
   monthlyRecapTitle: string;
