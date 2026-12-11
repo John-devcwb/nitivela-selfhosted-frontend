@@ -25,7 +25,7 @@ import {
   SummaryCards,
   BudgetAlerts,
 } from '../components/widgets';
-import { DashboardFilters, DashboardWidgetsRenderer, SetupChecklist, IntentOnboarding } from '../components/dashboard';
+import { DashboardFilters, DashboardWidgetsRenderer, SetupChecklist, IntentOnboarding, DebtsSummary } from '../components/dashboard';
 import {
   useDashboardData,
   useDashboardForecast,
@@ -382,6 +382,8 @@ const Dashboard = () => {
           onExpenseClick={() => navigate(`/app/transactions?type=EXPENSE&month=${monthParam(selectedMonth)}`)}
         />
       </section>
+
+      {!loading && <DebtsSummary householdId={householdId} />}
 
       <section key={`widgets-${selectedMonth.toString()}`} className="widget-transition dashboard-fade-in space-y-4 sm:space-y-6 lg:space-y-8" aria-label={t.dashboardWidgets}>
         {orderedWidgets

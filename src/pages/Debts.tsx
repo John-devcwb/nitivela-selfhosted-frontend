@@ -4,11 +4,12 @@ import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { formatCurrency } from '../utils/format';
 import { debtTotals, type DebtLike } from '../utils/debts';
+import { useAccounts } from '../hooks/api/useAccounts';
 
 /**
- * REC-015 debts/reimbursements UI. Separate module, manual conciliation:
- * settling only records the settlement. It never creates income/expense
- * and never touches account balances (backend enforces this too).
+ * REC-015 debts/reimbursements UI. Separate module: settling with an
+ * account chosen moves that balance as cash, without becoming income or
+ * expense. Without an account, only the settlement is recorded.
  */
 interface Debt extends DebtLike {
   id: string;
@@ -36,6 +37,7 @@ export default function Debts() {
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [settleAmounts, setSettleAmounts] = useState<Record<string, string>>({});
+  const [settleAccounts, setSettleAccounts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
   const { data: debts = [], isLoading } = useQuery({
@@ -47,7 +49,14 @@ export default function Debts() {
     enabled: !!householdId,
   });
   const totals = useMemo(() => debtTotals(debts), [debts]);
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['debts'] });
+  const { data: accountsData } = useAccounts({ householdId: householdId ?? '' });
+  const cashAccounts = (accountsData?.accounts ?? []).filter((a) => a.type !== 'CREDIT' && a.isActive);
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ['debts'] });
+    void queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    void queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  };
   const onError = (e: unknown) => setError(e instanceof Error ? e.message : 'Erro inesperado');
 
   const create = useMutation({
@@ -71,7 +80,8 @@ export default function Debts() {
       const value = raw ? Number(raw.replace(',', '.')) : debt.remainingAmount;
       if (!Number.isFinite(value) || value <= 0) throw new Error('Valor da baixa deve ser positivo');
       if (value > debt.remainingAmount) throw new Error('Baixa maior que o restante');
-      return apiClient.post<Debt>(`/debts/${debt.id}/settlements?householdId=${householdId}`, { amount: value });
+      const accountId = settleAccounts[debt.id] || undefined;
+      return apiClient.post<Debt>(`/debts/${debt.id}/settlements?householdId=${householdId}`, { amount: value, accountId });
     },
     onSuccess: () => { setError(null); void invalidate(); },
     onError,
@@ -90,8 +100,10 @@ export default function Debts() {
     <div className="space-y-4 p-4">
       <h1 className="text-xl font-semibold">Dívidas e reembolsos</h1>
       <p className="text-sm opacity-80">
-        Módulo separado: empréstimo e reembolso não viram renda nem consumo,
-        e a baixa não mexe no saldo das contas.
+        Módulo separado: empréstimo e reembolso não viram renda nem consumo.
+        Ao baixar, escolha a conta onde o dinheiro entrou ou saiu para o
+        saldo acompanhar. Sem conta, a baixa só marca como quitado e o
+        saldo não muda.
       </p>
       <div className="flex flex-wrap gap-4 text-sm">
         <span>A receber: <strong>{formatCurrency(totals.receivable)}</strong></span>
@@ -168,6 +180,21 @@ export default function Debts() {
                           value={settleAmounts[debt.id] ?? ''}
                           onChange={(e) => setSettleAmounts((p) => ({ ...p, [debt.id]: e.target.value }))}
                         />
+                        <select
+                          className="rounded border px-2 py-1"
+                          aria-label={debt.kind === 'RECEIVABLE'
+                            ? `Conta onde entrou o valor de ${debt.counterparty}`
+                            : `Conta de onde saiu o valor para ${debt.counterparty}`}
+                          value={settleAccounts[debt.id] ?? ''}
+                          onChange={(e) => setSettleAccounts((p) => ({ ...p, [debt.id]: e.target.value }))}
+                        >
+                          <option value="">Sem conta, saldo não muda</option>
+                          {cashAccounts.map((account) => (
+                            <option key={account.id} value={account.id}>
+                              {debt.kind === 'RECEIVABLE' ? 'Entrou em ' : 'Saiu de '}{account.name}
+                            </option>
+                          ))}
+                        </select>
                         <button type="button" disabled={busy}
                           className="rounded bg-green-600 px-2 py-1 text-white disabled:opacity-50"
                           onClick={() => settle.mutate(debt)}>Baixar</button>

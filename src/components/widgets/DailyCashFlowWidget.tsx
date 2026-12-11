@@ -3,6 +3,7 @@ import { useTransactions } from '../../context/TransactionsContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useI18n } from '../../context/I18nContext';
 import { formatCurrency } from '../../utils/format';
+import { settlementCashChange } from '../../utils/debts';
 import { getTransactionsByMonth, getTotalIncome, getTotalExpense, getLiquidatedTransactions, isInvoicePayment } from '../../utils/calculations';
 import { format, eachDayOfInterval, startOfMonth, endOfMonth, isSameDay } from 'date-fns';
 import { TransactionType, AccountType } from '../../lib/enums';
@@ -30,6 +31,8 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
     // payment does — keep it even though it is now a TRANSFER.
     const liquidated = getLiquidatedTransactions(monthTransactions).filter(t => {
       if (isInvoicePayment(t)) return true;
+      // Debt settlement cash movement: balance moves, income/expense do not.
+      if (settlementCashChange(t) !== 0) return true;
       if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       if (!t.accountId) return true;
       const account = accounts.find(a => a.id === t.accountId);
@@ -42,7 +45,8 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
       list.filter(isInvoicePayment).reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
     const monthIncome = getTotalIncome(liquidated);
     const monthExpense = getTotalExpense(liquidated) + invoicePayments(liquidated);
-    const monthBalance = monthIncome - monthExpense;
+    const monthSettlementCash = liquidated.reduce((sum, t) => sum + settlementCashChange(t), 0);
+    const monthBalance = monthIncome - monthExpense + monthSettlementCash;
     const initialBalance = totalAvailableBalance - monthBalance;
 
     let runningBalance = initialBalance;
@@ -56,7 +60,8 @@ export const DailyCashFlowWidget = ({ selectedMonth, totalAvailableBalance, blur
 
       const dayIncome = getTotalIncome(dayTransactions);
       const dayExpense = getTotalExpense(dayTransactions) + invoicePayments(dayTransactions);
-      runningBalance = runningBalance + dayIncome - dayExpense;
+      const daySettlementCash = dayTransactions.reduce((sum, t) => sum + settlementCashChange(t), 0);
+      runningBalance = runningBalance + dayIncome - dayExpense + daySettlementCash;
 
       dailyFlow.push({
         date: format(day, 'dd/MM'),
