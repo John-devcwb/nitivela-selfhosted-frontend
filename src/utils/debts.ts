@@ -21,6 +21,7 @@ export interface DebtSettlementLike {
   id: string;
   amount: number;
   date: string;
+  transactionId?: string | null;
 }
 
 export interface DebtWithSettlements extends DebtLike {
@@ -55,4 +56,27 @@ export function settlementCashChange(
   if (marker.startsWith('debt_settle:RECEIVABLE:')) return Math.abs(transaction.amount ?? 0);
   if (marker.startsWith('debt_settle:PAYABLE:')) return -Math.abs(transaction.amount ?? 0);
   return 0;
+}
+
+/**
+ * Settlements recorded without an account: the money was marked settled
+ * but no balance moved yet. These can still receive their cash.
+ */
+export function settlementsWithoutCash(
+  debt: { settlements?: DebtSettlementLike[] },
+): DebtSettlementLike[] {
+  return (debt.settlements ?? []).filter((s) => !s.transactionId);
+}
+
+/**
+ * Account shown in the settle form: the first cash account by default, so
+ * settling moves the balance unless the person explicitly picks the
+ * no-account option (empty string stays empty).
+ */
+export function defaultSettleAccountId(
+  chosen: string | undefined,
+  cashAccounts: Array<{ id: string }>,
+): string {
+  if (chosen !== undefined) return chosen;
+  return cashAccounts[0]?.id ?? '';
 }

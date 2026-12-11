@@ -31,3 +31,25 @@ test('recent settlements lists newest first with counterparty', () => {
   assert.deepEqual(recent.map((r) => r.id), ['s2', 's1']);
   assert.equal(recent[0].counterparty, 'Vizinho ficticio');
 });
+
+import { settlementsWithoutCash, defaultSettleAccountId } from '../src/utils/debts.js';
+
+test('settlements without cash are the ones with no linked transaction', () => {
+  const pending = settlementsWithoutCash({
+    settlements: [
+      { id: 's1', amount: 100, date: '2026-01-02', transactionId: null },
+      { id: 's2', amount: 50, date: '2026-01-03', transactionId: 'tx-1' },
+      { id: 's3', amount: 25, date: '2026-01-04' },
+    ],
+  } as never);
+  assert.deepEqual(pending.map((s) => s.id), ['s1', 's3']);
+  assert.deepEqual(settlementsWithoutCash({} as never), []);
+});
+
+test('settle account defaults to the first cash account, explicit empty stays empty', () => {
+  const accounts = [{ id: 'acc-1' }, { id: 'acc-2' }];
+  assert.equal(defaultSettleAccountId(undefined, accounts), 'acc-1');
+  assert.equal(defaultSettleAccountId('', accounts), '');
+  assert.equal(defaultSettleAccountId('acc-2', accounts), 'acc-2');
+  assert.equal(defaultSettleAccountId(undefined, []), '');
+});

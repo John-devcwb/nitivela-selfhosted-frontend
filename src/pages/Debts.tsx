@@ -3,7 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../utils/api';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { formatCurrency } from '../utils/format';
-import { debtTotals, type DebtLike } from '../utils/debts';
+import {
+  debtTotals, settlementsWithoutCash, defaultSettleAccountId,
+  type DebtLike, type DebtSettlementLike,
+} from '../utils/debts';
+import { Link } from 'react-router-dom';
 import { useAccounts } from '../hooks/api/useAccounts';
 
 /**
@@ -18,6 +22,7 @@ interface Debt extends DebtLike {
   amount: number;
   settledAmount: number;
   dueDate?: string | null;
+  settlements?: DebtSettlementLike[];
 }
 
 const STATUS_LABEL: Record<Debt['status'], string> = {
@@ -38,6 +43,8 @@ export default function Debts() {
   const [dueDate, setDueDate] = useState('');
   const [settleAmounts, setSettleAmounts] = useState<Record<string, string>>({});
   const [settleAccounts, setSettleAccounts] = useState<Record<string, string>>({});
+  const [linkAccounts, setLinkAccounts] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { data: debts = [], isLoading } = useQuery({
@@ -51,12 +58,16 @@ export default function Debts() {
   const totals = useMemo(() => debtTotals(debts), [debts]);
   const { data: accountsData } = useAccounts({ householdId: householdId ?? '' });
   const cashAccounts = (accountsData?.accounts ?? []).filter((a) => a.type !== 'CREDIT' && a.isActive);
-  const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ['debts'] });
-    void queryClient.invalidateQueries({ queryKey: ['accounts'] });
-    void queryClient.invalidateQueries({ queryKey: ['transactions'] });
-    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  const invalidate = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['debts'] }),
+      queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+      queryClient.invalidateQueries({ queryKey: ['transactions'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+    ]);
   };
+  const accountName = (accountId: string) =>
+    cashAccounts.find((a) => a.id === accountId)?.name ?? 'conta escolhida';
   const onError = (e: unknown) => setError(e instanceof Error ? e.message : 'Erro inesperado');
 
   const create = useMutation({
@@ -80,10 +91,37 @@ export default function Debts() {
       const value = raw ? Number(raw.replace(',', '.')) : debt.remainingAmount;
       if (!Number.isFinite(value) || value <= 0) throw new Error('Valor da baixa deve ser positivo');
       if (value > debt.remainingAmount) throw new Error('Baixa maior que o restante');
-      const accountId = settleAccounts[debt.id] || undefined;
-      return apiClient.post<Debt>(`/debts/${debt.id}/settlements?householdId=${householdId}`, { amount: value, accountId });
+      const accountId = defaultSettleAccountId(settleAccounts[debt.id], cashAccounts) || undefined;
+      const response = await apiClient.post<Debt>(
+        `/debts/${debt.id}/settlements?householdId=${householdId}`, { amount: value, accountId },
+      );
+      return { response, accountId, value };
     },
-    onSuccess: () => { setError(null); void invalidate(); },
+    onSuccess: async ({ accountId, value }) => {
+      setError(null);
+      setNotice(accountId
+        ? `Baixa de ${formatCurrency(value)} lançada em ${accountName(accountId)}. Saldo da conta e dashboard atualizados.`
+        : `Baixa de ${formatCurrency(value)} registrada sem conta, o saldo não mudou. Você pode lançar na conta depois, aqui nesta tela.`);
+      await invalidate();
+    },
+    onError,
+  });
+
+  const linkCash = useMutation({
+    mutationFn: async ({ debt, settlement }: { debt: Debt; settlement: DebtSettlementLike }) => {
+      const accountId = defaultSettleAccountId(linkAccounts[settlement.id], cashAccounts);
+      if (!accountId) throw new Error('Escolha a conta onde o dinheiro entrou ou saiu');
+      await apiClient.post<Debt>(
+        `/debts/${debt.id}/settlements/${settlement.id}/cash?householdId=${householdId}`,
+        { accountId },
+      );
+      return { accountId, settlement };
+    },
+    onSuccess: async ({ accountId, settlement }) => {
+      setError(null);
+      setNotice(`Baixa de ${formatCurrency(settlement.amount)} lançada em ${accountName(accountId)}. Saldo da conta e dashboard atualizados.`);
+      await invalidate();
+    },
     onError,
   });
 
@@ -94,7 +132,7 @@ export default function Debts() {
     onError,
   });
 
-  const busy = create.isPending || settle.isPending || cancel.isPending;
+  const busy = create.isPending || settle.isPending || cancel.isPending || linkCash.isPending;
 
   return (
     <div className="space-y-4 p-4">
@@ -111,6 +149,15 @@ export default function Debts() {
         <span>Saldo líquido: <strong>{formatCurrency(totals.net)}</strong></span>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
+      {notice && <p className="text-sm text-green-700" role="status">{notice}</p>}
+      {canEdit && cashAccounts.length === 0 && (
+        <p className="text-sm">
+          Você ainda não tem conta bancária cadastrada, então a baixa não tem
+          onde lançar o dinheiro.{' '}
+          <Link className="underline" to="/app/accounts">Criar conta bancária</Link>{' '}
+          para o saldo acompanhar.
+        </p>
+      )}
 
       {canEdit && (
         <form
@@ -185,7 +232,7 @@ export default function Debts() {
                           aria-label={debt.kind === 'RECEIVABLE'
                             ? `Conta onde entrou o valor de ${debt.counterparty}`
                             : `Conta de onde saiu o valor para ${debt.counterparty}`}
-                          value={settleAccounts[debt.id] ?? ''}
+                          value={defaultSettleAccountId(settleAccounts[debt.id], cashAccounts)}
                           onChange={(e) => setSettleAccounts((p) => ({ ...p, [debt.id]: e.target.value }))}
                         >
                           <option value="">Sem conta, saldo não muda</option>
@@ -203,6 +250,40 @@ export default function Debts() {
                           onClick={() => cancel.mutate(debt)}>Cancelar</button>
                       </span>
                     )}
+                    {canEdit && settlementsWithoutCash(debt).map((settlement) => (
+                      <span key={settlement.id} className="mt-2 flex flex-wrap items-center gap-2">
+                        <span>
+                          Baixa de {formatCurrency(settlement.amount)} em{' '}
+                          {new Date(settlement.date).toLocaleDateString('pt-BR')} sem conta:
+                          o saldo ainda não mudou.
+                        </span>
+                        {cashAccounts.length > 0 ? (
+                          <>
+                            <select
+                              className="rounded border px-2 py-1"
+                              aria-label={debt.kind === 'RECEIVABLE'
+                                ? `Conta onde entrou a baixa de ${debt.counterparty}`
+                                : `Conta de onde saiu a baixa para ${debt.counterparty}`}
+                              value={defaultSettleAccountId(linkAccounts[settlement.id], cashAccounts)}
+                              onChange={(e) => setLinkAccounts((prev) => ({ ...prev, [settlement.id]: e.target.value }))}
+                            >
+                              {cashAccounts.map((account) => (
+                                <option key={account.id} value={account.id}>
+                                  {debt.kind === 'RECEIVABLE' ? 'Entrou em ' : 'Saiu de '}{account.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button type="button" disabled={busy}
+                              className="rounded bg-green-600 px-2 py-1 text-white disabled:opacity-50"
+                              onClick={() => linkCash.mutate({ debt, settlement })}>
+                              Lançar na conta
+                            </button>
+                          </>
+                        ) : (
+                          <Link className="underline" to="/app/accounts">Criar conta bancária</Link>
+                        )}
+                      </span>
+                    ))}
                   </td>
                 </tr>
               );

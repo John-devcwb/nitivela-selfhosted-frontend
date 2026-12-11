@@ -4,6 +4,7 @@ import { TransactionActionsMenu } from '../TransactionActionsMenu';
 import { TransactionType, getCategoryColor, getCategoryDisplayName, getCategoryNameFromDisplay, type CustomCategoryInfo } from '../../lib/enums';
 import { Clock, CreditCard, type LucideIcon } from 'lucide-react';
 import { Badge, IconBadge, MoneyText } from '../ui';
+import { settlementCashChange } from '../../utils/debts';
 import type React from 'react';
 
 interface TransactionItemProps {
@@ -55,7 +56,10 @@ export const TransactionItem = ({
 
   const account = accounts.find((acc) => acc.id === transaction.accountId);
   const color = getCategoryColor(categoryName || '', customCategories as CustomCategoryInfo[] | undefined);
-  const isNeutral = transaction.type === TransactionType.TRANSFER || transaction.type === TransactionType.ALLOCATION;
+  const settlementCash = settlementCashChange(transaction);
+  const isSettlementCash = settlementCash !== 0;
+  const isNeutral = !isSettlementCash
+    && (transaction.type === TransactionType.TRANSFER || transaction.type === TransactionType.ALLOCATION);
   const signedAmount = transaction.type === TransactionType.INCOME
     ? Math.abs(transaction.amount || 0)
     : -Math.abs(transaction.amount || 0);
@@ -91,7 +95,10 @@ export const TransactionItem = ({
         {isNeutral ? (
           <MoneyText value={Math.abs(transaction.amount || 0)} currency={baseCurrency} sign="none" className="text-content-secondary" />
         ) : (
-          <MoneyText value={signedAmount} currency={baseCurrency} sign="always" tone="semantic" />
+          <MoneyText
+            value={isSettlementCash ? settlementCash : signedAmount}
+            currency={baseCurrency} sign="always" tone="semantic"
+          />
         )}
         <TransactionActionsMenu
           transaction={transaction}
