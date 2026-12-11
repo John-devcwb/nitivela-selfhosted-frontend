@@ -212,8 +212,8 @@ export function useDeleteUserAccount() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const response = await apiClient.delete<{ success: boolean }>('/users/me');
+    mutationFn: async (confirmEmail: string) => {
+      const response = await apiClient.delete<{ success: boolean }>('/users/me', { confirmEmail });
       return response.data!;
     },
     onSuccess: () => {
@@ -223,3 +223,15 @@ export function useDeleteUserAccount() {
   });
 }
 
+
+/** LGPD: download everything the user can access as one JSON file. */
+export async function exportMyData(): Promise<void> {
+  const response = await apiClient.get<unknown>('/users/me/export');
+  const blob = new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'nitivela-meus-dados.json';
+  link.click();
+  URL.revokeObjectURL(url);
+}

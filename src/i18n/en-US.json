@@ -1204,5 +1204,7 @@
   "readinessNeedCategorized": "Categorize your expenses to unlock this analysis.",
   "readinessCompetenceNote": "Card purchases count in the month of purchase, not the month the bill is paid.",
   "readinessEmptyMonth": "No entries this month yet.",
-  "readinessInsightsTitle": "Insights appear once there is enough data"
+  "readinessInsightsTitle": "Insights appear once there is enough data",
+  "exportMyData": "Export my data",
+  "exportMyDataDescription": "Download a file with all your Nitivela data: accounts, transactions, budgets, goals, debts and categories."
 }

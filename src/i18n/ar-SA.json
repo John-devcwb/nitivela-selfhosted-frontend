@@ -1040,5 +1040,7 @@
   "readinessNeedCategorized": "صنّف مصروفاتك لفتح هذا التحليل.",
   "readinessCompetenceNote": "تُحتسب مشتريات البطاقة في شهر الشراء، لا في شهر دفع الفاتورة.",
   "readinessEmptyMonth": "لا توجد قيود هذا الشهر بعد.",
-  "readinessInsightsTitle": "تظهر الرؤى عندما تتوفر بيانات كافية"
+  "readinessInsightsTitle": "تظهر الرؤى عندما تتوفر بيانات كافية",
+  "exportMyData": "تصدير بياناتي",
+  "exportMyDataDescription": "نزّل ملفًا يحتوي على جميع بياناتك في Nitivela: الحسابات والمعاملات والميزانيات والأهداف والديون والفئات."
 }

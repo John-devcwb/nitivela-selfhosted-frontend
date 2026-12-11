@@ -581,6 +581,8 @@ export interface Translations {
   deleteAccountAndTransactionsWarning: string;
   deleteLinkedTransactions: string;
   deleteUserAccount: string;
+  exportMyData: string;
+  exportMyDataDescription: string;
   deleteUserAccountWarning: string;
   confirmPassword: string;
   confirmPasswordHint: string;

@@ -1065,5 +1065,7 @@
   "readinessNeedCategorized": "この分析を解放するには支出を分類してください。",
   "readinessCompetenceNote": "カード購入は請求支払月ではなく購入月に計上されます。",
   "readinessEmptyMonth": "今月の記録はまだありません。",
-  "readinessInsightsTitle": "十分なデータが揃うとインサイトが表示されます"
+  "readinessInsightsTitle": "十分なデータが揃うとインサイトが表示されます",
+  "exportMyData": "自分のデータを書き出す",
+  "exportMyDataDescription": "口座、取引、予算、目標、負債、カテゴリなど、Nitivelaのすべてのデータをファイルでダウンロードします。"
 }

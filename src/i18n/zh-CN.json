@@ -1065,5 +1065,7 @@
   "readinessNeedCategorized": "为支出分类以解锁此分析。",
   "readinessCompetenceNote": "信用卡消费计入购买月份，而不是账单支付月份。",
   "readinessEmptyMonth": "本月尚无记录。",
-  "readinessInsightsTitle": "数据足够时将显示洞察"
+  "readinessInsightsTitle": "数据足够时将显示洞察",
+  "exportMyData": "导出我的数据",
+  "exportMyDataDescription": "下载包含您所有 Nitivela 数据的文件：账户、交易、预算、目标、债务和类别。"
 }

@@ -1211,5 +1211,7 @@
   "readinessNeedCategorized": "Categorize suas despesas para liberar esta análise.",
   "readinessCompetenceNote": "Compras de cartão contam no mês da compra, não no mês do pagamento da fatura.",
   "readinessEmptyMonth": "Nenhum lançamento neste mês ainda.",
-  "readinessInsightsTitle": "Insights aparecem quando houver base suficiente"
+  "readinessInsightsTitle": "Insights aparecem quando houver base suficiente",
+  "exportMyData": "Exportar meus dados",
+  "exportMyDataDescription": "Baixe um arquivo com todos os seus dados do Nitivela: contas, transações, orçamentos, metas, dívidas e categorias."
 }

@@ -47,6 +47,7 @@ import {
   useUpdateUserPreferences,
   useDeleteUserAccount,
   useResetUserAccount,
+  exportMyData,
 } from "../hooks/api/useUsers";
 import DeleteUserAccountModal from "../components/DeleteUserAccountModal";
 import ResetAccountModal from "../components/ResetAccountModal";
@@ -290,7 +291,7 @@ const SettingsPage = () => {
         // O Firebase pode exigir reautenticação, mas vamos tentar primeiro
 
         // 2. Deletar conta no backend primeiro
-        await deleteUserAccount.mutateAsync();
+        await deleteUserAccount.mutateAsync(email);
 
         // 3. Depois deletar conta no Firebase Auth
         // Tentar deletar - se exigir reautenticação, o erro será capturado abaixo
@@ -910,6 +911,25 @@ const SettingsPage = () => {
         </div>
       </div>
 
+
+      {/* Exportar meus dados (LGPD) */}
+      <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
+        <h2 className="card-title mb-4 flex items-center">
+          <Download className="h-5 w-5 mr-2" />
+          {t.exportMyData}
+        </h2>
+        <p className="text-sm font-light text-content-tertiary mb-4">
+          {t.exportMyDataDescription}
+        </p>
+        <button
+          onClick={() => { void exportMyData(); }}
+          className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors bg-brand-fill border border-brand text-white hover:opacity-80"
+        >
+          <Download className="h-4 w-4 mr-2" />
+          {t.exportMyData}
+        </button>
+      </div>
+
       {/* Resetar Conta do Nitivela */}
       <div className="bg-surface-elevated border border-orange-200 dark:border-orange-800 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
@@ -923,7 +943,7 @@ const SettingsPage = () => {
             </p>
             <button
               onClick={() => setIsResetAccountModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-negative-soft text-negative-on-soft hover:brightness-95 dark:hover:brightness-125"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-brand-fill border border-brand text-white hover:opacity-80"
             >
               <RefreshCcw className="h-4 w-4 mr-2" />
               {t.resetRectaAccount}

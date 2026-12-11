@@ -1132,5 +1132,7 @@
   "readinessNeedCategorized": "Catégorisez vos dépenses pour débloquer cette analyse.",
   "readinessCompetenceNote": "Les achats par carte comptent dans le mois d'achat, pas dans le mois de paiement de la facture.",
   "readinessEmptyMonth": "Aucune écriture ce mois-ci pour le moment.",
-  "readinessInsightsTitle": "Les insights apparaissent quand la base est suffisante"
+  "readinessInsightsTitle": "Les insights apparaissent quand la base est suffisante",
+  "exportMyData": "Exporter mes données",
+  "exportMyDataDescription": "Téléchargez un fichier avec toutes vos données Nitivela : comptes, transactions, budgets, objectifs, dettes et catégories."
 }
