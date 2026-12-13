@@ -59,6 +59,7 @@ import { useCategories } from '../hooks/api/useCategories';
 // Import parseDateFromAPI and formatDateForAPI from utils
 import { parseDateFromAPI, formatDateForAPI } from '../utils/format';
 import { buildCsv } from '../utils/csvExport';
+import { classifyMovement, movementLabel } from '../utils/traceability';
 import { apiClient } from '../utils/api';
 import { parseLimitAdjustment } from '../utils/creditCardLimit';
 
@@ -980,15 +981,24 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
         .filter((tr): tr is Transaction => tr !== null);
     }
 
-    const headers = [t.date, t.description, t.type, t.category, t.amount, t.account];
-    const rows = toExport.map(transaction => [
-      transaction.date.toLocaleDateString(),
-      transaction.description,
-      transaction.type === TransactionType.INCOME ? t.income : t.expense,
-      transaction.category || t.noCategory,
-      transaction.amount.toFixed(2),
-      transaction.accountId ? accounts.find(a => a.id === transaction.accountId)?.name || '' : '',
-    ]);
+    // Tipo legivel e origem/destino: baixa de reembolso, pagamento de
+    // fatura, transferencia e ajuste aparecem identificados, sem
+    // marcador interno cru, igual a tela de relatorios.
+    const headers = [t.date, t.description, t.type, t.category, t.amount, t.account, t.fromAccount, t.toAccount];
+    const nameOf = (id?: string) => accounts.find(a => a.id === id)?.name || '';
+    const rows = toExport.map(transaction => {
+      const kind = classifyMovement(transaction, accounts);
+      return [
+        transaction.date.toLocaleDateString(),
+        transaction.description,
+        movementLabel(kind),
+        transaction.category || t.noCategory,
+        transaction.amount.toFixed(2),
+        nameOf(transaction.accountId),
+        nameOf(transaction.fromAccountId),
+        nameOf(transaction.toAccountId),
+      ];
+    });
 
     const csvContent = buildCsv(headers, rows);
 

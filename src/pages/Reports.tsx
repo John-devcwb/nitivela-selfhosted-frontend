@@ -13,11 +13,13 @@ import {
   latestTransactionMonth,
 } from '../utils/calculations';
 import { formatCurrency, parseDateFromAPI } from '../utils/format';
+import { buildCashReport, openingBalances } from '../utils/traceability';
+import { buildCsv } from '../utils/csvExport';
 import { format, startOfYear, endOfYear, startOfMonth, endOfMonth, subMonths, getDay, eachDayOfInterval, isSameDay } from 'date-fns';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { ExpensesByCategoryWidget, IncomeByCategoryWidget } from '../components/widgets';
 import { MonthlyComparison, Transaction } from '../types';
-import { TransactionType, CategoryName, getCategoryDisplayName, getCategoriesByType, CategoryType } from '../lib/enums';
+import { TransactionType, CategoryName, getCategoryDisplayName } from '../lib/enums';
 import { useAllTransactions, type Transaction as ApiTransaction } from '../hooks/api/useTransactions';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCategories } from '../hooks/api/useCategories';
@@ -108,9 +110,10 @@ const Reports = () => {
         const catName = t.categoryName || 'OTHER_EXPENSES';
         const disp = () => getCategoryDisplayName(catName as CategoryName, t as unknown as Record<string, string>, custom);
         
-        const type = (t.type === 'INCOME' || t.type === 'EXPENSE')
-          ? (t.type === 'INCOME' ? TransactionType.INCOME : TransactionType.EXPENSE)
-          : (getCategoriesByType(CategoryType.INCOME).includes(catName as CategoryName) ? TransactionType.INCOME : TransactionType.EXPENSE);
+        const type = t.type === 'TRANSFER' ? TransactionType.TRANSFER
+          : t.type === 'ALLOCATION' ? TransactionType.ALLOCATION
+          : t.type === 'INCOME' ? TransactionType.INCOME
+          : TransactionType.EXPENSE;
         
         let parsedDate: Date;
         try {
@@ -238,6 +241,15 @@ const Reports = () => {
   const totalIncome = getTotalIncome(currentData);
   const totalExpense = getTotalExpense(currentData);
   const balance = getBalance(currentData);
+
+  // Fechamento de caixa do periodo. Saldo inicial derivado do saldo atual
+  // menos todo efeito de caixa desde o inicio do periodo, usando o
+  // historico carregado de 5 anos. Movimentacao de caixa aparece em linha
+  // propria, fora dos totais de receita e despesa.
+  const cashReport = useMemo(() => {
+    const sinceStart = yearsTransactions.filter(t => t.date >= dateRange.startDate);
+    return buildCashReport(currentData, accounts, openingBalances(accounts, sinceStart));
+  }, [currentData, yearsTransactions, accounts, dateRange.startDate]);
 
   // Dados do período anterior para comparação
   const previousPeriodData = useMemo(() => {
@@ -525,6 +537,30 @@ const Reports = () => {
         csvRows.push(`${resolveCategoryName(cat.name)},${formatCurrency(cat.receita, baseCurrency)},${formatCurrency(cat.despesa, baseCurrency)},${formatCurrency(cat.total, baseCurrency)},${incomePercentage > 0 ? `${incomePercentage.toFixed(2)}%` : '-'},${expensePercentage > 0 ? `${expensePercentage.toFixed(2)}%` : '-'}`);
       });
 
+      csvRows.push('');
+      csvRows.push(t.reportCashMovements);
+      csvRows.push(buildCsv(
+        [t.date, t.type, t.description, t.fromAccount, t.toAccount, t.reportCashEffect],
+        cashReport.rows.map(row => [
+          format(row.date, 'yyyy-MM-dd'), row.label, row.description,
+          row.fromAccountName, row.toAccountName, row.cashEffect.toFixed(2),
+        ]),
+      ));
+      csvRows.push(`${t.reportCashOpening},${cashReport.openingBalance.toFixed(2)}`);
+      csvRows.push(`${t.reportCashIncome},${cashReport.incomeCash.toFixed(2)}`);
+      csvRows.push(`${t.reportCashExpense},${cashReport.expenseCash.toFixed(2)}`);
+      csvRows.push(`${t.reportCashMovementsNet},${cashReport.movementsNet.toFixed(2)}`);
+      csvRows.push(`${t.reportCashClosing},${cashReport.closingBalance.toFixed(2)}`);
+      csvRows.push(`${t.reportCashCurrent},${cashReport.currentBalance.toFixed(2)}`);
+      csvRows.push(`${t.reportCashDifference},${cashReport.difference.toFixed(2)}`);
+      csvRows.push(buildCsv(
+        [t.account, t.reportCashOpening, t.reportCashIn, t.reportCashOut, t.reportCashClosing, t.reportCashCurrent, t.reportCashDifference],
+        cashReport.accounts.map(a => [
+          a.accountName, a.openingBalance.toFixed(2), a.cashIn.toFixed(2), a.cashOut.toFixed(2),
+          a.closingBalance.toFixed(2), a.currentBalance.toFixed(2), a.difference.toFixed(2),
+        ]),
+      ));
+
       const csvContent = csvRows.join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
@@ -537,7 +573,7 @@ const Reports = () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     };
-  }, [reportType, selectedMonth, selectedYear, totalIncome, totalExpense, balance, savingsRate, categoryData, monthlyComparison, monthlyData, insights, baseCurrency, t.reportFinancialReport, t.reportTypeMonthly, t.reportTypeYearly, t.reportSummary, t.reportTotalIncome, t.reportTotalExpense, t.reportBalance, t.reportSavingsRate, t.reportCategories, t.category, t.totalIncome, t.totalExpense, t.balance]);
+  }, [reportType, selectedMonth, selectedYear, totalIncome, totalExpense, balance, savingsRate, categoryData, monthlyComparison, monthlyData, insights, baseCurrency, cashReport, t, t.reportFinancialReport, t.reportTypeMonthly, t.reportTypeYearly, t.reportSummary, t.reportTotalIncome, t.reportTotalExpense, t.reportBalance, t.reportSavingsRate, t.reportCategories, t.category, t.totalIncome, t.totalExpense, t.balance]);
 
   if (loading) {
     return <ReportsSkeleton />;
@@ -725,6 +761,88 @@ const Reports = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Movimentacoes de caixa: baixa de reembolso e divida, pagamento de
+          fatura, transferencia, alocacao e ajuste, fora de receita/despesa */}
+      <div className="surface-card p-6 mb-8">
+        <h2 className="card-title mb-2">{t.reportCashMovements}</h2>
+        <p className="text-xs font-medium text-content-tertiary mb-2">{t.reportCashMovementsHelp}</p>
+        <p className="text-xs font-medium text-content-tertiary mb-4">{t.reportCashCardNote}</p>
+        {cashReport.rows.length === 0 ? (
+          <p className="text-sm text-content-secondary">{t.reportCashEmpty}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-line-subtle">
+              <thead>
+                <tr>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.date}</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.type}</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.description}</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.fromAccount}</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.toAccount}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashEffect}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cashReport.rows.map(row => (
+                  <tr key={row.id}>
+                    <td className="px-4 py-2 text-sm">{format(row.date, 'dd/MM/yyyy')}</td>
+                    <td className="px-4 py-2 text-sm">{row.label}</td>
+                    <td className="px-4 py-2 text-sm">{row.description}</td>
+                    <td className="px-4 py-2 text-sm">{row.fromAccountName}</td>
+                    <td className="px-4 py-2 text-sm">{row.toAccountName}</td>
+                    <td className={`px-4 py-2 text-sm text-right tabular-nums ${row.cashEffect >= 0 ? 'text-positive' : 'text-negative'}`}>
+                      {formatCurrency(row.cashEffect, baseCurrency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <dl className="mt-4 space-y-1 text-sm">
+          <div className="flex justify-between"><dt>{t.reportCashOpening}</dt><dd className="tabular-nums">{formatCurrency(cashReport.openingBalance, baseCurrency)}</dd></div>
+          <div className="flex justify-between"><dt>{t.reportCashIncome}</dt><dd className="tabular-nums">{formatCurrency(cashReport.incomeCash, baseCurrency)}</dd></div>
+          <div className="flex justify-between"><dt>{t.reportCashExpense}</dt><dd className="tabular-nums">-{formatCurrency(cashReport.expenseCash, baseCurrency)}</dd></div>
+          <div className="flex justify-between"><dt>{t.reportCashMovementsNet}</dt><dd className="tabular-nums">{formatCurrency(cashReport.movementsNet, baseCurrency)}</dd></div>
+          <div className="flex justify-between font-semibold"><dt>{t.reportCashClosing}</dt><dd className="tabular-nums">{formatCurrency(cashReport.closingBalance, baseCurrency)}</dd></div>
+          <div className="flex justify-between"><dt>{t.reportCashCurrent}</dt><dd className="tabular-nums">{formatCurrency(cashReport.currentBalance, baseCurrency)}</dd></div>
+          <div className="flex justify-between"><dt>{t.reportCashDifference}</dt><dd className={`tabular-nums ${cashReport.difference !== 0 ? 'text-negative font-semibold' : ''}`}>{formatCurrency(cashReport.difference, baseCurrency)}</dd></div>
+        </dl>
+        {cashReport.difference !== 0 && (
+          <p className="mt-2 text-xs font-medium text-negative">{t.reportCashDifferenceHelp}</p>
+        )}
+        {cashReport.accounts.length > 0 && (
+          <div className="overflow-x-auto mt-4">
+            <table className="min-w-full divide-y divide-line-subtle">
+              <thead>
+                <tr>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-content-tertiary uppercase">{t.account}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashOpening}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashIn}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashOut}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashClosing}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashCurrent}</th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-content-tertiary uppercase">{t.reportCashDifference}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cashReport.accounts.map(a => (
+                  <tr key={a.accountId}>
+                    <td className="px-4 py-2 text-sm">{a.accountName}</td>
+                    <td className="px-4 py-2 text-sm text-right tabular-nums">{formatCurrency(a.openingBalance, baseCurrency)}</td>
+                    <td className="px-4 py-2 text-sm text-right tabular-nums">{formatCurrency(a.cashIn, baseCurrency)}</td>
+                    <td className="px-4 py-2 text-sm text-right tabular-nums">-{formatCurrency(a.cashOut, baseCurrency)}</td>
+                    <td className="px-4 py-2 text-sm text-right tabular-nums font-semibold">{formatCurrency(a.closingBalance, baseCurrency)}</td>
+                    <td className="px-4 py-2 text-sm text-right tabular-nums">{formatCurrency(a.currentBalance, baseCurrency)}</td>
+                    <td className={`px-4 py-2 text-sm text-right tabular-nums ${a.difference !== 0 ? 'text-negative font-semibold' : ''}`}>{formatCurrency(a.difference, baseCurrency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Insights */}

@@ -10,13 +10,19 @@ import { TransactionType } from '../lib/enums';
 export const isInvoicePayment = (transaction: Pick<Transaction, 'attachmentUrl'>): boolean =>
   transaction.attachmentUrl?.startsWith('invoice_pay:') ?? false;
 
+/** Ajuste de saldo: movimentacao de caixa, nunca receita nem despesa. */
+export const isBalanceAdjustment = (transaction: Pick<Transaction, 'attachmentUrl'>): boolean =>
+  transaction.attachmentUrl?.startsWith('balance_adjust:') ?? false;
+
 export const getTotalIncome = (transactions: Transaction[] | undefined): number => {
   if (!transactions || !Array.isArray(transactions)) {
     return 0;
   }
+  // Decisao de John em 13/12/2026: reembolso recebido conta como renda.
   return transactions
-    .filter(t => t.type === TransactionType.INCOME && !isInvoicePayment(t))
-    .reduce((sum, t) => sum + (t.amount || 0), 0);
+    .filter(t => (t.type === TransactionType.INCOME && !isInvoicePayment(t) && !isBalanceAdjustment(t))
+      || (t.attachmentUrl?.startsWith('debt_settle:RECEIVABLE:') ?? false))
+    .reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
 };
 
 export const getTotalExpense = (transactions: Transaction[] | undefined): number => {
@@ -25,9 +31,11 @@ export const getTotalExpense = (transactions: Transaction[] | undefined): number
   }
   // Competência: card purchases count on purchase date; invoice payment
   // (transfer, or legacy EXPENSE with the marker) never counts again.
+  // Divida paga conta como despesa, simetrico ao reembolso como renda.
   return transactions
-    .filter(t => t.type === TransactionType.EXPENSE && !isInvoicePayment(t))
-    .reduce((sum, t) => sum + (t.amount || 0), 0);
+    .filter(t => (t.type === TransactionType.EXPENSE && !isInvoicePayment(t) && !isBalanceAdjustment(t))
+      || (t.attachmentUrl?.startsWith('debt_settle:PAYABLE:') ?? false))
+    .reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
 };
 
 export const getBalance = (transactions: Transaction[] | undefined): number => {
@@ -78,7 +86,7 @@ export const getTransactionsByCategory = (transactions: Transaction[] | undefine
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) {
       return;
     }
-    if (isInvoicePayment(t)) {
+    if (isInvoicePayment(t) || isBalanceAdjustment(t)) {
       return;
     }
 
@@ -261,7 +269,7 @@ export const getMonthlyComparison = (
       }
       
       // Compras no cartão contam na data da compra; o pagamento da fatura não (fdbk #170)
-      return !isInvoicePayment(transaction);
+      return !isInvoicePayment(transaction) && !isBalanceAdjustment(transaction);
     });
   };
 
@@ -356,7 +364,7 @@ export const getBalanceEvolution = (
       }
       
       // Compras no cartão contam na data da compra; o pagamento da fatura não (fdbk #170)
-      return !isInvoicePayment(transaction);
+      return !isInvoicePayment(transaction) && !isBalanceAdjustment(transaction);
     });
   };
 

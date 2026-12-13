@@ -1101,5 +1101,20 @@
   "readinessEmptyMonth": "В этом месяце пока нет записей.",
   "readinessInsightsTitle": "Инсайты появятся, когда будет достаточно данных",
   "exportMyData": "Экспортировать мои данные",
-  "exportMyDataDescription": "Скачайте файл со всеми вашими данными Nitivela: счета, транзакции, бюджеты, цели, долги и категории."
+  "exportMyDataDescription": "Скачайте файл со всеми вашими данными Nitivela: счета, транзакции, бюджеты, цели, долги и категории.",
+  "reportCashMovements": "Cash movements in the period",
+  "reportCashMovementsHelp": "Reimbursement and debt settlements, invoice payments, transfers, allocations and adjustments show up here, line by line. Reimbursements count as income and debts paid as expenses in the totals above. Invoice payments, transfers, allocations and adjustments stay out of those totals, so nothing counts twice.",
+  "reportCashOpening": "Opening account balance",
+  "reportCashIncome": "Income received into accounts",
+  "reportCashExpense": "Expenses paid from accounts",
+  "reportCashMovementsNet": "Cash movements",
+  "reportCashClosing": "Closing account balance",
+  "reportCashEmpty": "No cash movements in this period.",
+  "reportCashEffect": "Effect on balance",
+  "reportCashCurrent": "Current account balance",
+  "reportCashDifference": "Difference from current balance",
+  "reportCashDifferenceHelp": "A non-zero difference is usually movement after the period ends, an entry without an account, or a hand-adjusted opening balance. It shows here instead of staying hidden.",
+  "reportCashCardNote": "Card purchases are expenses in the purchase month and do not move the account balance. Cash only leaves when the invoice is paid, which reduces card debt without becoming an expense again. Reimbursements received count as income and debts paid count as expenses, each on its own line below.",
+  "reportCashIn": "Cash in",
+  "reportCashOut": "Cash out"
 }
