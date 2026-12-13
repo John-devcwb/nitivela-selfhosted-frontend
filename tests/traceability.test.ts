@@ -80,3 +80,46 @@ test('periodo terminando hoje fecha com o saldo atual da conta', () => {
   for (const a of report.accounts) assert.equal(a.difference, 0, a.accountName);
   assert.equal(report.closingBalance, report.currentBalance);
 });
+
+test('saldo disponivel exclui cartao e alocado, com composicao por conta', async () => {
+  const { availableBalanceBreakdown } = await import('../src/utils/traceability.js');
+  const accts = [
+    { id: 'b1', name: 'Conta A', type: 'CHECKING', balance: 900, totalBalance: 900, availableBalance: 700, allocatedBalance: 200 },
+    { id: 'b2', name: 'Conta B', type: 'SAVINGS', balance: 300, totalBalance: 300, availableBalance: 300, allocatedBalance: 0 },
+    { id: 'c1', name: 'Cartao', type: 'CREDIT', balance: 500, totalBalance: 500, availableBalance: 500, allocatedBalance: 0 },
+  ] as never[];
+  const breakdown = availableBalanceBreakdown(accts);
+  assert.equal(breakdown.totalAvailable, 1000);
+  assert.equal(breakdown.totalAllocated, 200);
+  assert.equal(breakdown.rows.length, 2);
+});
+
+test('despesa direta nao paga ou sem conta aparece como pendente de caixa', () => {
+  const rows = [
+    tx({ type: TransactionType.EXPENSE, amount: 120, paid: false }),
+    tx({ type: TransactionType.EXPENSE, amount: 80, accountId: undefined }),
+    tx({ type: TransactionType.INCOME, amount: 50, paid: false }),
+    tx({ type: TransactionType.EXPENSE, amount: 999, accountId: 'card', paid: false }),
+  ];
+  const report = buildCashReport(rows, accounts, { bank: 1000, bank2: 0 });
+  assert.equal(report.pending.count, 3);
+  assert.equal(report.pending.expense, 200);
+  assert.equal(report.pending.income, 50);
+  assert.equal(report.closingBalance, 1000);
+});
+
+test('fechamento com pagamento de fatura bate com saldo atual', () => {
+  const rows = [
+    tx({ type: TransactionType.EXPENSE, amount: 300, accountId: 'card' }),
+    tx({ type: TransactionType.TRANSFER, amount: 300, attachmentUrl: 'invoice_pay:card:2026-11', fromAccountId: 'bank', toAccountId: 'card' }),
+    tx({ type: TransactionType.TRANSFER, amount: 400, attachmentUrl: 'debt_settle:RECEIVABLE:abc' }),
+    tx({ type: TransactionType.EXPENSE, amount: 100 }),
+  ];
+  const accts = [
+    { id: 'bank', name: 'Conta ficticia', type: 'CHECKING', balance: 1000, totalBalance: 1000 },
+    { id: 'card', name: 'Cartao ficticio', type: 'CREDIT', balance: 0, totalBalance: 0 },
+  ] as never[];
+  const report = buildCashReport(rows, accts, openingBalances(accts, rows));
+  assert.equal(report.difference, 0);
+  assert.equal(report.rows.some((r) => r.kind === 'invoicePayment'), true);
+});

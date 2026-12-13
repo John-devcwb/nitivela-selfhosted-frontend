@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, TrendingUp, TrendingDown, Eye, EyeOff, Pig
 import { Badge, BrandCard, Card, MoneyText, Skeleton } from '../ui';
 import RectaMark from '../RectaMark';
 import { useDemoBlur } from '../../context/DemoBlurContext';
+import { formatCurrency } from '../../utils/format';
 
 interface SummaryCardsProps {
   totalIncome: number;
@@ -13,7 +14,7 @@ interface SummaryCardsProps {
   blurNumbers?: boolean;
   incomeChange?: number | null;
   expenseChange?: number | null;
-  balanceChange?: number | null;
+  balanceBreakdown?: { rows: { accountId: string; accountName: string; availableBalance: number; allocatedBalance: number }[]; totalAllocated: number };
   onIncomeClick?: () => void;
   onExpenseClick?: () => void;
 }
@@ -26,7 +27,7 @@ export const SummaryCards = ({
   blurNumbers = false,
   incomeChange,
   expenseChange,
-  balanceChange,
+  balanceBreakdown,
   onIncomeClick,
   onExpenseClick,
 }: SummaryCardsProps) => {
@@ -118,12 +119,23 @@ export const SummaryCards = ({
           )}
         </div>
         <MoneyText value={totalAvailableBalance} size="display" animate className="relative mt-2 block break-words text-white" />
-        {balanceChange !== undefined && balanceChange !== null && balanceChange !== 0 && (
-          <div className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-sm font-medium text-white ${blurNumbers ? 'demo-blur' : ''}`}>
-            {balanceChange > 0 ? <TrendingUp className="h-4 w-4" aria-hidden="true" /> : <TrendingDown className="h-4 w-4" aria-hidden="true" />}
-            {t.balanceVsLastMonth.replace('{percent}', Math.abs(balanceChange).toFixed(1))}
-          </div>
+        {balanceBreakdown && balanceBreakdown.rows.length > 0 && (
+          <ul className={`relative mt-3 space-y-1 text-sm text-white/85 ${blurNumbers ? 'demo-blur' : ''}`}>
+            {balanceBreakdown.rows.map((row) => (
+              <li key={row.accountId} className="flex items-baseline justify-between gap-4">
+                <span className="truncate">{row.accountName}</span>
+                <span className="tabular-nums font-medium text-white">{formatCurrency(row.availableBalance)}</span>
+              </li>
+            ))}
+            {balanceBreakdown.totalAllocated !== 0 && (
+              <li className="flex items-baseline justify-between gap-4 text-white/70">
+                <span>{t.allocatedBalance}</span>
+                <span className="tabular-nums">{formatCurrency(balanceBreakdown.totalAllocated)}</span>
+              </li>
+            )}
+          </ul>
         )}
+        <p className="relative mt-3 text-xs text-white/70">{t.availableBalanceHelp}</p>
       </BrandCard>
 
       {/* Resumo do mês: entradas, saídas e taxa de poupança */}

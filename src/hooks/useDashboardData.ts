@@ -9,6 +9,7 @@ import { AccountType, TransactionType } from '../lib/enums';
 import { useDashboardOverview } from './api/useTransactions';
 import { useDefaultHousehold } from './useDefaultHousehold';
 import { percentChange, previousMonthTotals } from '../utils/dashboardReadiness';
+import { availableBalanceBreakdown } from '../utils/traceability';
 
 // Helper function para verificar se uma conta é cartão de crédito
 const isCreditCard = (accountType: string | AccountType | undefined): boolean => {
@@ -170,7 +171,8 @@ export function useAccountBalances() {
     accounts.forEach((account) => {
       const accountId = account.id || '';
       const initialBalance =
-        account.balance != null ? Number(account.balance) : 0;
+        account.totalBalance != null ? Number(account.totalBalance)
+        : account.balance != null ? Number(account.balance) : 0;
       balances[accountId] = isNaN(initialBalance) ? 0 : initialBalance;
     });
 
@@ -222,21 +224,10 @@ export function useAccountBalances() {
     return balances;
   }, [accountBalances, futureTransactions, accounts]);
 
-  const totalAvailableBalance = useMemo(() => {
-    const NO_ACCOUNT_ID = '__no_account__';
-    
-    return Object.entries(accountBalances).reduce(
-      (sum, [accountId, balance]) => {
-        if (accountId === NO_ACCOUNT_ID) return sum;
-        
-        const account = accounts.find((a) => a.id === accountId);
-        if (isCreditCard(account?.type)) return sum;
-        
-        return sum + balance;
-      },
-      0
-    );
-  }, [accountBalances, accounts]);
+  // Saldo disponivel: soma do disponivel das contas que nao sao cartao.
+  // Alocado e limite de cartao nao entram. A composicao vai para o card.
+  const balanceBreakdown = useMemo(() => availableBalanceBreakdown(accounts), [accounts]);
+  const totalAvailableBalance = balanceBreakdown.totalAvailable;
 
   const totalProjectedBalance = useMemo(() => {
     const NO_ACCOUNT_ID = '__no_account__';
@@ -257,6 +248,7 @@ export function useAccountBalances() {
     accountBalances,
     projectedAccountBalances,
     totalAvailableBalance,
+    balanceBreakdown,
     totalProjectedBalance,
   };
 }

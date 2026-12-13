@@ -1149,5 +1149,8 @@
   "reportCashDifferenceHelp": "A non-zero difference is usually movement after the period ends, an entry without an account, or a hand-adjusted opening balance. It shows here instead of staying hidden.",
   "reportCashCardNote": "Card purchases are expenses in the purchase month and do not move the account balance. Cash only leaves when the invoice is paid, which reduces card debt without becoming an expense again. Reimbursements received count as income and debts paid count as expenses, each on its own line below.",
   "reportCashIn": "Cash in",
-  "reportCashOut": "Cash out"
+  "reportCashOut": "Cash out",
+  "availableBalanceHelp": "Suma del saldo disponible de las cuentas que no son tarjeta. La compra con tarjeta solo sale de la cuenta al pagar la factura.",
+  "reportCashPending": "{count} movimiento(s) directo(s) aún no movió(eron) el efectivo",
+  "reportCashPendingHelp": "Ingreso o gasto no pagado, o sin cuenta válida, cuenta en el período pero no cambia el saldo hasta pagarse o vincularse a una cuenta."
 }

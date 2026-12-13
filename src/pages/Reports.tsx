@@ -248,8 +248,13 @@ const Reports = () => {
   // propria, fora dos totais de receita e despesa.
   const cashReport = useMemo(() => {
     const sinceStart = yearsTransactions.filter(t => t.date >= dateRange.startDate);
-    return buildCashReport(currentData, accounts, openingBalances(accounts, sinceStart));
-  }, [currentData, yearsTransactions, accounts, dateRange.startDate]);
+    // Sem o filtro que tira pagamento de fatura dos totais de despesa:
+    // no caixa ele sai da conta e precisa fechar com o saldo.
+    const cashData = yearsTransactions.filter(
+      t => t.date >= dateRange.startDate && t.date <= dateRange.endDate,
+    );
+    return buildCashReport(cashData, accounts, openingBalances(accounts, sinceStart));
+  }, [yearsTransactions, accounts, dateRange.startDate, dateRange.endDate]);
 
   // Dados do período anterior para comparação
   const previousPeriodData = useMemo(() => {
@@ -553,6 +558,7 @@ const Reports = () => {
       csvRows.push(`${t.reportCashClosing},${cashReport.closingBalance.toFixed(2)}`);
       csvRows.push(`${t.reportCashCurrent},${cashReport.currentBalance.toFixed(2)}`);
       csvRows.push(`${t.reportCashDifference},${cashReport.difference.toFixed(2)}`);
+      csvRows.push(`${t.reportCashPending.replace('{count}', String(cashReport.pending.count))},${(cashReport.pending.income - cashReport.pending.expense).toFixed(2)}`);
       csvRows.push(buildCsv(
         [t.account, t.reportCashOpening, t.reportCashIn, t.reportCashOut, t.reportCashClosing, t.reportCashCurrent, t.reportCashDifference],
         cashReport.accounts.map(a => [
@@ -812,6 +818,14 @@ const Reports = () => {
         </dl>
         {cashReport.difference !== 0 && (
           <p className="mt-2 text-xs font-medium text-negative">{t.reportCashDifferenceHelp}</p>
+        )}
+        {cashReport.pending.count > 0 && (
+          <p className="mt-2 text-xs font-medium text-negative">
+            {t.reportCashPending.replace('{count}', String(cashReport.pending.count))}
+            {' '}{formatCurrency(cashReport.pending.expense, baseCurrency)}
+            {cashReport.pending.income > 0 && <> / {formatCurrency(cashReport.pending.income, baseCurrency)}</>}
+            {' '}{t.reportCashPendingHelp}
+          </p>
         )}
         {cashReport.accounts.length > 0 && (
           <div className="overflow-x-auto mt-4">

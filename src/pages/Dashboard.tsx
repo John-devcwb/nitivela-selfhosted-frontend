@@ -148,6 +148,7 @@ const Dashboard = () => {
   const {
     accountBalances,
     totalAvailableBalance,
+    balanceBreakdown,
     totalProjectedBalance,
   } = useAccountBalances();
 
@@ -377,7 +378,7 @@ const Dashboard = () => {
           blurNumbers={isBlurred}
           incomeChange={incomeChange}
           expenseChange={expenseChange}
-          balanceChange={balanceChange}
+          balanceBreakdown={balanceBreakdown}
           onIncomeClick={() => navigate(`/app/transactions?type=INCOME&month=${monthParam(selectedMonth)}`)}
           onExpenseClick={() => navigate(`/app/transactions?type=EXPENSE&month=${monthParam(selectedMonth)}`)}
         />

@@ -1228,5 +1228,8 @@
   "reportCashDifferenceHelp": "Diferença diferente de zero costuma ser movimentação depois do fim do período, lançamento sem conta ou saldo inicial ajustado na mão. Ela aparece aqui em vez de ficar escondida.",
   "reportCashCardNote": "Compra no cartão é despesa no mês da compra e não mexe no saldo da conta. O caixa só sai no pagamento da fatura, que reduz a dívida do cartão sem virar despesa de novo. Reembolso recebido conta como renda e dívida paga conta como despesa, cada um em linha própria abaixo.",
   "reportCashIn": "Entradas",
-  "reportCashOut": "Saídas"
+  "reportCashOut": "Saídas",
+  "availableBalanceHelp": "Soma do saldo disponível das contas que não são cartão. Compra no cartão só sai da conta no pagamento da fatura.",
+  "reportCashPending": "{count} lançamento(s) direto(s) ainda não mexeu(ram) no caixa",
+  "reportCashPendingHelp": "Despesa ou receita não paga, ou sem conta válida, conta no período mas não muda o saldo até ser paga ou vinculada a uma conta."
 }

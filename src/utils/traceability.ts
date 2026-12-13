@@ -55,7 +55,7 @@ export const movementLabel = (kind: MovementKind): string => LABELS[kind];
  * nas duas contas e nao altera o total. Alocacao nao muda o total.
  */
 export function cashEffectByAccount(t: Transaction, accounts: Account[]): Record<string, number> {
-  if (t.paid === false) return {};
+  if (t.paid === false || t.isSplit) return {}; // split: quem paga sao os membros, nas contas deles
   const amount = Math.abs(t.amount || 0);
   const own = (id?: string) => Boolean(id) && !isCredit(id, accounts) && accounts.some((a) => a.id === id);
   const kind = classifyMovement(t, accounts);
@@ -114,6 +114,8 @@ export interface AccountReconciliation {
 
 export interface CashReport {
   rows: CashReportRow[];
+  /** Receita ou despesa direta que nao mexeu no caixa: nao paga ou sem conta valida. */
+  pending: { count: number; income: number; expense: number };
   accounts: AccountReconciliation[];
   incomeCash: number;
   expenseCash: number;
@@ -173,6 +175,7 @@ export function buildCashReport(
   openingByAccount: Record<string, number>,
 ): CashReport {
   const nameOf = (id?: string) => accounts.find((a) => a.id === id)?.name ?? '';
+  const pending = { count: 0, income: 0, expense: 0 };
   let incomeCash = 0;
   let expenseCash = 0;
   let movementsNet = 0;
@@ -185,6 +188,11 @@ export function buildCashReport(
   for (const t of transactions) {
     const kind = classifyMovement(t, accounts);
     const effect = cashEffect(t, accounts);
+    if ((kind === 'income' || kind === 'expense') && effect === 0) {
+      pending.count += 1;
+      if (kind === 'income') pending.income += Math.abs(t.amount || 0);
+      else pending.expense += Math.abs(t.amount || 0);
+    }
     if (kind === 'income' || kind === 'debtReceivable') incomeCash += effect;
     else if (kind === 'expense' || kind === 'debtPayable') expenseCash += -effect;
     else if (MOVEMENT_KINDS.has(kind)) movementsNet += effect;
@@ -234,6 +242,7 @@ export function buildCashReport(
   const currentBalance = currentCashBalance(accounts);
   return {
     rows,
+    pending: { count: pending.count, income: round(pending.income), expense: round(pending.expense) },
     accounts: accountRows,
     incomeCash: round(incomeCash),
     expenseCash: round(expenseCash),
@@ -243,5 +252,44 @@ export function buildCashReport(
     closingBalance,
     currentBalance,
     difference: round(closingBalance - currentBalance),
+  };
+}
+
+export interface AvailableBalanceRow {
+  accountId: string;
+  accountName: string;
+  availableBalance: number;
+  allocatedBalance: number;
+  totalBalance: number;
+}
+
+/**
+ * Composicao do saldo disponivel do dashboard: so contas que nao sao
+ * cartao, pelo saldo disponivel de cada uma. Alocado nao e disponivel
+ * e limite de cartao nunca entra. A soma das linhas e o card.
+ */
+export function availableBalanceBreakdown(accounts: Account[]): {
+  rows: AvailableBalanceRow[];
+  totalAvailable: number;
+  totalAllocated: number;
+} {
+  const rows = accounts
+    .filter((a) => a.type !== 'CREDIT' && a.id)
+    .map((a) => {
+      const allocated = round(a.allocatedBalance ?? 0);
+      const total = round(a.totalBalance ?? a.balance ?? 0);
+      const available = round(a.availableBalance ?? total - allocated);
+      return {
+        accountId: a.id as string,
+        accountName: a.name,
+        availableBalance: available,
+        allocatedBalance: allocated,
+        totalBalance: round(available + allocated),
+      };
+    });
+  return {
+    rows,
+    totalAvailable: round(rows.reduce((sum, r) => sum + r.availableBalance, 0)),
+    totalAllocated: round(rows.reduce((sum, r) => sum + r.allocatedBalance, 0)),
   };
 }

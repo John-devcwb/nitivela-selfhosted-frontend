@@ -55,6 +55,9 @@ export interface Translations {
   reportCashEffect: string;
   reportCashCurrent: string;
   reportCashIn: string;
+  availableBalanceHelp: string;
+  reportCashPending: string;
+  reportCashPendingHelp: string;
   reportCashOut: string;
   reportCashDifference: string;
   reportCashDifferenceHelp: string;
