@@ -1,7 +1,6 @@
 import colors from 'tailwindcss/colors';
 
-// Semantic tokens live as RGB channels in src/index.css (light and dark), copied from the iOS
-// Palette.swift. `token('bg')` makes them usable with Tailwind's opacity modifier (bg-surface/50).
+// Semantic tokens live as RGB channels in src/index.css (light and dark), from the Nitivela palette. `token('bg')` makes them usable with Tailwind's opacity modifier (bg-surface/50).
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
@@ -33,20 +32,20 @@ export default {
         negative: { DEFAULT: token('negative'), soft: token('negative-soft'), fill: token('negative-fill'), 'on-soft': token('negative-on-soft') },
         warning: token('warning'),
         info: token('info'),
-        // Legacy scale, now the brand violet (F0.2): every primary-* class follows the iOS brand.
+        // Legacy scale mapped to the Nitivela petrol and teal palette.
         primary: {
-          50: '#F3F0FF',
-          100: '#EEEAFE',
-          200: '#DCD4FE',
-          300: '#BDAEFF',
-          400: '#8B72FF',
-          500: '#6D4CFF',
-          600: '#5B3DF5',
-          700: '#4A2EE0',
-          800: '#3A22B0',
-          900: '#241E45',
+          50: '#EAF6F1',
+          100: '#DDF2EA',
+          200: '#BFE7D8',
+          300: '#8FD0BC',
+          400: '#3FA98F',
+          500: '#15917B',
+          600: '#0E7C6B',
+          700: '#0B5F55',
+          800: '#0B3D42',
+          900: '#072A2F',
         },
-        // Equilíbrio brand (same tokens as the iOS/Android apps and store assets).
+        // Nitivela brand: deep petrol, teal, mint, soft lime and warm amber.
         brand: {
           DEFAULT: token('brand'),
           strong: token('brand-strong'),
@@ -54,16 +53,16 @@ export default {
           fill: token('brand-fill'),
           'fill-hover': token('brand-fill-hover'),
           'on-soft': token('brand-on-soft'),
-          50: '#F2EFFF',
-          100: '#E6E0FF',
-          200: '#D5CCFF',
-          300: '#B6A6FF',
-          400: '#8F7BFF',
-          500: '#735AFA',
-          600: '#5B3DF5',
-          700: '#4A2DDB',
-          800: '#3A23AD',
-          900: '#2B1B80',
+          50: '#EAF6F1',
+          100: '#DDF2EA',
+          200: '#BFE7D8',
+          300: '#8FD0BC',
+          400: '#7ED3B2',
+          500: '#15917B',
+          600: '#0E7C6B',
+          700: '#0B5F55',
+          800: '#0B3D42',
+          900: '#072A2F',
         },
         // Legacy scale, now the iOS cool neutrals (F0.3): gray-50 is the app background,
         // gray-800/900 the dark card and background.

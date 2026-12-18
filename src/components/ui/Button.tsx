@@ -11,7 +11,7 @@ const base =
   'active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ' +
   'disabled:cursor-not-allowed disabled:active:scale-100';
 
-// Mirrors RectaButton.Kind on iOS: primary = brand, secondary = brand-soft, tertiary = outlined.
+// Button kinds: primary = brand, secondary = brand-soft, tertiary = outlined.
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand-fill text-white shadow-sm hover:bg-brand-fill-hover disabled:bg-surface-sunken disabled:text-content-tertiary disabled:shadow-none',
   secondary: 'bg-brand-soft text-brand-on-soft hover:bg-brand/15 disabled:bg-surface-sunken disabled:text-content-tertiary',

@@ -62,10 +62,9 @@ input[type="month"] {
 }
 
 @layer base {
-  /* Semantic color tokens as RGB channels, copied from the iOS Palette.swift (design rework
+  /* Semantic color tokens as RGB channels, from the Nitivela palette (design rework
      F0.1). Tailwind exposes them as surface, content, line, brand, positive, negative, etc. */
   :root {
-    --recta-mark-top: #5B3DF5;
 
     --bg: 246 246 251;
     --bg-elevated: 255 255 255;
@@ -73,13 +72,13 @@ input[type="month"] {
     --content: 20 20 27;
     --content-secondary: 91 91 105;
     --content-tertiary: 107 107 120;
-    --brand: 91 61 245;
-    --brand-strong: 74 46 224;
-    --brand-soft: 238 234 254;
+    --brand: 11 61 66;
+    --brand-strong: 8 47 52;
+    --brand-soft: 222 242 235;
     /* Solid fills under white text and text on the soft tints: tuned for WCAG AA (F4.2). */
-    --brand-fill: 91 61 245;
-    --brand-fill-hover: 74 46 224;
-    --brand-on-soft: 91 61 245;
+    --brand-fill: 14 124 107;
+    --brand-fill-hover: 11 61 66;
+    --brand-on-soft: 11 61 66;
     --negative-fill: 222 30 17;
     --negative-on-soft: 184 25 14;
     --positive: 12 119 69;
@@ -94,7 +93,6 @@ input[type="month"] {
 
   .dark {
     color-scheme: dark;
-    --recta-mark-top: #8F7BFF;
 
     --bg: 13 13 18;
     --bg-elevated: 23 23 31;
@@ -102,12 +100,12 @@ input[type="month"] {
     --content: 245 245 247;
     --content-secondary: 167 167 180;
     --content-tertiary: 127 127 141;
-    --brand: 139 114 255;
-    --brand-strong: 163 139 255;
-    --brand-soft: 36 30 69;
-    --brand-fill: 109 76 255;
-    --brand-fill-hover: 91 61 245;
-    --brand-on-soft: 163 139 255;
+    --brand: 126 211 178;
+    --brand-strong: 168 230 207;
+    --brand-soft: 18 54 58;
+    --brand-fill: 21 145 123;
+    --brand-fill-hover: 14 124 107;
+    --brand-on-soft: 168 230 207;
     --negative-fill: 222 30 17;
     --negative-on-soft: 255 86 72;
     --positive: 61 220 132;
@@ -181,7 +179,7 @@ input[type="month"] {
   }
 }
 
-/* Loader: the Equilíbrio mark tilts and settles level (damped), then rests. */
+/* Loader: the continuous ribbon tilts and settles (damped), then rests. */
 @keyframes markLevel {
   0% { transform: rotate(-14deg); }
   22% { transform: rotate(9deg); }
@@ -201,7 +199,7 @@ input[type="month"] {
   animation: markLevel 1.8s cubic-bezier(0.33, 0, 0.2, 1) infinite;
 }
 
-/* Logo links: the mark does the loader's leveling while hovered. */
+/* Logo links: the ribbon does the loader motion while hovered. */
 .mark-hover svg {
   transform-origin: 50% 47%;
 }

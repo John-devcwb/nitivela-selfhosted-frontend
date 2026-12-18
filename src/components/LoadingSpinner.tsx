@@ -1,4 +1,4 @@
-import RectaMark from './RectaMark';
+import NitivelaMark from './NitivelaMark';
 
 interface LoadingSpinnerProps {
   size?: number;
@@ -6,11 +6,11 @@ interface LoadingSpinnerProps {
 }
 
 /**
- * App loader: the Equilíbrio mark leveling itself with a damped tilt, like the iOS/Android splash.
+ * App loader: the continuous ribbon settling with a damped tilt.
  * With reduced motion it only fades gently.
  */
 export const LoadingSpinner = ({ size = 48, className = '' }: LoadingSpinnerProps) => (
   <div className={`flex items-center justify-center ${className}`} role="status">
-    <RectaMark className="animate-mark-level text-content" style={{ width: size * 1.45, height: 'auto' }} />
+    <NitivelaMark className="animate-mark-level text-content" style={{ width: size * 1.45, height: 'auto' }} />
   </div>
 );

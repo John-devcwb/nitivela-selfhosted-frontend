@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import RectaMark from './RectaMark';
+import NitivelaMark from './NitivelaMark';
 import { useI18n } from '../context/I18nContext';
 
 interface MaintenanceModalProps {
@@ -54,9 +54,9 @@ export const MaintenanceModal = ({ endTime }: MaintenanceModalProps) => {
               <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary-600 border-r-primary-600"></div>
             </div>
             
-            {/* Marca do Recta no centro */}
+            {/* Marca da Nitivela no centro */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <RectaMark className="h-6 w-auto text-content" />
+              <NitivelaMark className="h-6 w-auto text-content" />
             </div>
           </div>
         </div>

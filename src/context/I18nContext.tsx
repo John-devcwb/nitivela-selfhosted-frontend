@@ -100,8 +100,8 @@ export interface Translations {
   saveAndCreateNew: string;
   cancel: string;
   resetAccount: string;
-  resetRectaAccount: string;
-  resetRectaAccountDescription: string;
+  resetNitivelaAccount: string;
+  resetAccountDescription: string;
   resetAccountConfirmationPhrase: string;
   resetAccountWarning: string;
   resetAccountWarningMessage: string;

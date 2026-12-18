@@ -38,7 +38,7 @@ test('identidade visível é Nitivela, sem Recta nos arquivos-chave', () => {
   ];
   for (const file of keyFiles) {
     const content = readFileSync(file, 'utf8');
-    assert.doesNotMatch(content.replaceAll('RectaMark', ''), /Recta|recta\.app/, file);
+    assert.doesNotMatch(content, /Recta|recta\.app/, file);
   }
   assert.match(indexHtml, /<title>Nitivela/);
   const locales = ['ar-SA', 'en-US', 'es-ES', 'fr-FR', 'ja-JP', 'pt-BR', 'ru-RU', 'zh-CN'];

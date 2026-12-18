@@ -98,7 +98,7 @@ export const CreditCardsWidget = ({ accountBalances, blurNumbers = false }: Cred
                 ? '#F04438'
                 : isNearLimit
                 ? '#F79009'
-                : account.color || '#5B3DF5',
+                : account.color || '#0E7C6B',
             }}
           >
             <div className="flex items-center justify-between mb-2 sm:mb-3">
@@ -106,8 +106,8 @@ export const CreditCardsWidget = ({ accountBalances, blurNumbers = false }: Cred
                 <div
                   className="p-1.5 sm:p-2 rounded-lg flex-shrink-0"
                   style={{
-                    backgroundColor: `${account.color || '#5B3DF5'}20`,
-                    color: account.color || '#5B3DF5',
+                    backgroundColor: `${account.color || '#0E7C6B'}20`,
+                    color: account.color || '#0E7C6B',
                   }}
                 >
                   <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />

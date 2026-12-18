@@ -497,7 +497,7 @@ export function useUpdateSharedAccountIds() {
 }
 
 // ============================================================================
-// JOIN CODES (link recta.app/join/<code>: whoever opens it joins at once)
+// JOIN CODES (whoever opens the join link enters at once)
 // ============================================================================
 
 export interface HouseholdJoinCode {

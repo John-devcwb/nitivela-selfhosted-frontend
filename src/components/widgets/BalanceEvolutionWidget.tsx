@@ -42,9 +42,9 @@ export const BalanceEvolutionWidget = ({
         <AreaChart data={balanceEvolution}>
           <defs>
             <linearGradient id="colorBalance" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#5B3DF5" stopOpacity={0.4} />
-              <stop offset="50%" stopColor="#5B3DF5" stopOpacity={0.2} />
-              <stop offset="95%" stopColor="#5B3DF5" stopOpacity={0} />
+              <stop offset="5%" stopColor="#0E7C6B" stopOpacity={0.4} />
+              <stop offset="50%" stopColor="#0E7C6B" stopOpacity={0.2} />
+              <stop offset="95%" stopColor="#0E7C6B" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid 
@@ -91,7 +91,7 @@ export const BalanceEvolutionWidget = ({
           <Area
             type="monotone"
             dataKey="saldoAcumulado"
-            stroke="#5B3DF5"
+            stroke="#0E7C6B"
             strokeWidth={2.5}
             fillOpacity={1}
             fill="url(#colorBalance)"

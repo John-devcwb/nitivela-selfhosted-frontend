@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useI18n } from '../../context/I18nContext';
 import { ArrowDownLeft, ArrowUpRight, TrendingUp, TrendingDown, Eye, EyeOff, PiggyBank } from 'lucide-react';
 import { Badge, BrandCard, Card, MoneyText, Skeleton } from '../ui';
-import RectaMark from '../RectaMark';
+import NitivelaMark from '../NitivelaMark';
 import { useDemoBlur } from '../../context/DemoBlurContext';
 import { formatCurrency } from '../../utils/format';
 
@@ -105,7 +105,7 @@ export const SummaryCards = ({
     <div className="space-y-4">
       {/* Saldo disponível: cartão de destaque da marca, como o saldo total do app */}
       <BrandCard className="sm:p-7">
-        <RectaMarkWatermark />
+        <NitivelaMarkWatermark />
         <div className="relative flex items-center justify-between">
           <p className="text-[15px] font-medium text-white/80">{t.availableBalance}</p>
           {toggleBlur && (
@@ -200,11 +200,11 @@ export const SummaryCards = ({
   );
 };
 
-/** Big faded Equilíbrio mark in the corner of the balance card, like the marketing banners. */
-const RectaMarkWatermark = () => (
-  <RectaMark
+/** Big faded continuous ribbon in the corner of the balance card. */
+const NitivelaMarkWatermark = () => (
+  <NitivelaMark
     className="pointer-events-none absolute right-6 bottom-6 h-24 w-auto text-white"
-    topColor="#FFFFFF"
+    mono
     opacity={0.1}
   />
 );

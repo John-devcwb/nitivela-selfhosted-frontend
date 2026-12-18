@@ -1,6 +1,6 @@
 /**
  * Removido: o banner promovia os apps de loja do produto original
- *, que não fazem parte do Nitivela.
+ *, que não fazem parte da Nitivela.
  * O arquivo permanece como no-op porque o push por snapshot não deleta
  * arquivos remotos; nenhum lugar importa este componente.
  */

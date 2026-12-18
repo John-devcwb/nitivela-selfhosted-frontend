@@ -112,7 +112,7 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
               id="whats-new-title"
               className="font-rounded text-xl font-bold text-content"
             >
-              {t.whatsNewTitle || 'Novidades do Nitivela'}
+              {t.whatsNewTitle || 'Novidades da Nitivela'}
             </h2>
           </div>
           {isUnderstood && hasScrolledToEnd && (

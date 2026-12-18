@@ -75,7 +75,7 @@ const Support = () => {
             <div className="space-y-6">
               <div className="bg-surface-sunken rounded-lg p-6 border border-line">
                 <h3 className="text-xl font-semibold text-content mb-3">
-                  Como criar uma conta no Nitivela?
+                  Como criar uma conta na Nitivela?
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
                   Para criar uma conta, clique em "Começar" na página inicial e siga as instruções. 
@@ -101,7 +101,7 @@ const Support = () => {
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
                   Acesse a página de Orçamentos e clique em "Novo Orçamento". Defina uma categoria, 
-                  o valor limite e o período (mensal, semanal, etc.). O Nitivela acompanhará seus gastos 
+                  o valor limite e o período (mensal, semanal, etc.). A Nitivela acompanhará seus gastos 
                   e alertará quando você estiver próximo ou ultrapassar o limite.
                 </p>
               </div>
@@ -141,10 +141,10 @@ const Support = () => {
 
               <div className="bg-surface-sunken rounded-lg p-6 border border-line">
                 <h3 className="text-xl font-semibold text-content mb-3">
-                  O Nitivela é gratuito?
+                  A Nitivela é gratuita?
                 </h3>
                 <p className="text-content-secondary leading-relaxed">
-                  Sim! Atualmente o Nitivela está em versão beta e é totalmente gratuito. 
+                  Sim! Atualmente a Nitivela está em versão beta e é totalmente gratuita. 
                   No futuro, planejamos oferecer planos premium com recursos adicionais, 
                   mas a versão básica continuará disponível gratuitamente.
                 </p>
@@ -165,7 +165,7 @@ const Support = () => {
           {/* Tips Section */}
           <section className="mb-12">
             <h2 className="text-3xl font-bold text-content mb-6">
-              Dicas para Usar o Nitivela
+              Dicas para Usar a Nitivela
             </h2>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -184,7 +184,7 @@ const Support = () => {
                   🎯 Defina Metas
                 </h3>
                 <p className="text-content-secondary text-sm">
-                  Crie metas de economia para objetivos específicos. O Nitivela acompanhará seu progresso 
+                  Crie metas de economia para objetivos específicos. A Nitivela acompanhará seu progresso 
                   e te ajudará a alcançar seus objetivos financeiros.
                 </p>
               </div>

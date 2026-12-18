@@ -15,7 +15,7 @@ import {
 import { useCurrency, CurrencyCode } from '../context/CurrencyContext';
 import { formatCurrency } from '../utils/format';
 import SelectCombobox from '../components/SelectCombobox';
-import RectaMark from '../components/RectaMark';
+import NitivelaMark from '../components/NitivelaMark';
 
 const LandingPage = () => {
   const { t, locale, setLocale } = useI18n();
@@ -78,7 +78,7 @@ const LandingPage = () => {
     setDisplayText(words[currentWordIndex] || '');
   }, [locale, words, currentWordIndex]);
 
-  const COLORS = ['#5B3DF5', '#C6F25B', '#8F7BFF'];
+  const COLORS = ['#0B3D42', '#E9A94A', '#15917B'];
   
   // Languages for the selector
   const languages = [
@@ -237,7 +237,7 @@ const LandingPage = () => {
               className="mark-hover flex items-center gap-2.5 hover:opacity-80 transition-opacity"
               onClick={() => analyticsHelpers.logLandingNavClicked('logo')}
             >
-              <RectaMark className="h-6 w-auto text-ink dark:text-paper" />
+              <NitivelaMark className="h-6 w-auto text-ink dark:text-paper" />
               <span className="text-xl font-semibold tracking-tight text-ink dark:text-paper">Nitivela</span>
             </Link>
             <div className="flex items-center gap-3 sm:gap-4">
@@ -516,14 +516,14 @@ const LandingPage = () => {
         {/* CTA Section: get the app */}
         <section ref={ctaSectionRef} className="px-4 sm:px-6 lg:px-8 pb-20 lg:pb-24">
           <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-6 py-14 sm:px-12 sm:py-16 text-center">
-            <RectaMark
+            <NitivelaMark
               className="absolute left-10 bottom-10 h-28 w-auto text-white hidden sm:block"
-              topColor="#FFFFFF"
+              mono
               opacity={0.1}
             />
-            <RectaMark
+            <NitivelaMark
               className={`relative mx-auto h-10 w-auto text-white mb-6 transition-opacity duration-700 ${isCtaVisible ? 'opacity-100 animate-fade-in-up' : 'opacity-0'}`}
-              topColor="#FFFFFF"
+              mono
             />
             <h2 className={`relative text-3xl lg:text-4xl !font-semibold !tracking-tight text-white mb-4 transition-opacity duration-700 ${isCtaVisible ? 'opacity-100 animate-fade-in-up animate-delay-200' : 'opacity-0'}`}>
               {t.landingMobileTitle}
@@ -550,7 +550,7 @@ const LandingPage = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div>
             <p className="mark-hover flex w-fit items-center gap-2.5 text-paper">
-              <RectaMark className="h-5 w-auto text-paper" topColor="#8F7BFF" />
+              <NitivelaMark className="h-5 w-auto text-paper" mono />
               <span className="text-lg font-semibold tracking-tight">Nitivela</span>
             </p>
             <p className="mt-3 max-w-[34ch] text-sm leading-relaxed">{t.footerTagline}</p>

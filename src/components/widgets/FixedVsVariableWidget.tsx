@@ -14,7 +14,7 @@ interface FixedVsVariableWidgetProps {
   blurNumbers?: boolean;
 }
 
-const COLORS = ['#5B3DF5', '#12B76A'];
+const COLORS = ['#0E7C6B', '#12B76A'];
 
 export const FixedVsVariableWidget = ({ selectedMonth, periodMonths = 1, blurNumbers = false }: FixedVsVariableWidgetProps) => {
   const { transactions, recurringTransactions } = useTransactions();
@@ -129,7 +129,7 @@ export const FixedVsVariableWidget = ({ selectedMonth, periodMonths = 1, blurNum
                 labelLine={false}
                 label={({ percent }: { percent: number }) => `${(percent * 100).toFixed(0)}%`}
                 outerRadius={70}
-                fill="#5B3DF5"
+                fill="#0E7C6B"
                 dataKey="value"
               >
                 {chartData.map((_, index) => (

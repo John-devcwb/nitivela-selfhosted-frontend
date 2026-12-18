@@ -3,7 +3,7 @@ import { useAppLock } from '../context/AppLockContext';
 import { useCommandMenu } from '../context/CommandMenuContext';
 import { useI18n } from '../context/I18nContext';
 import { PIN_MAX_LENGTH, PIN_MIN_LENGTH, remainingDelayMs } from '../utils/appLock';
-import RectaMark from './RectaMark';
+import NitivelaMark from './NitivelaMark';
 import { Button } from './ui';
 
 /** Keeps only digits, up to the longest PIN. */
@@ -82,7 +82,7 @@ export const AppLockScreen = ({ onUnlock, onForgotPin, lockedUntil }: AppLockScr
       <div className="relative max-w-sm w-full bg-surface-elevated p-7 sm:p-8 rounded-2xl shadow-floating ring-1 ring-line-subtle">
         <div className="text-center">
           <div className="mx-auto flex w-fit justify-center">
-            <RectaMark className="h-9 w-auto text-content" />
+            <NitivelaMark className="h-9 w-auto text-content" />
           </div>
           <h1 className="mt-5 font-rounded text-[28px] font-bold tracking-tight text-content">{t.appLockScreenTitle}</h1>
           <p className="mt-2 text-sm text-content-secondary">{t.appLockScreenSubtitle}</p>

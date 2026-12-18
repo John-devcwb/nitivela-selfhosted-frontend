@@ -15,7 +15,7 @@ import { useCategories } from '../../hooks/api/useCategories';
 import { useDefaultHousehold } from '../../hooks/useDefaultHousehold';
 
 const COLORS = [
-  '#5B3DF5',
+  '#0E7C6B',
   '#12B76A',
   '#F79009',
   '#F04438',
@@ -106,7 +106,7 @@ export const IncomeByCategoryWidget = ({
               return `${(percent * 100).toFixed(0)}%`;
             }}
             outerRadius={80}
-            fill="#5B3DF5"
+            fill="#0E7C6B"
             dataKey="value"
           >
             {incomeByCategory.map((_, index) => (

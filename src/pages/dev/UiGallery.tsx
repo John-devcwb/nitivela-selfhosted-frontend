@@ -121,7 +121,7 @@ const UiGallery = () => {
             <AmountInput currencySymbol="R$" placeholder="0,00" aria-label="Amount" />
             <Field label="Description" hint="What was it for?"><Input placeholder="Mercado" /></Field>
             <Field label="Search"><Input icon={Inbox} placeholder="Search" /></Field>
-            <Field label="Category" required><Select value={category} onChange={setCategory} options={[{ value: 'food', label: 'Alimentação', icon: Utensils, color: '#F59E0B' }, { value: 'home', label: 'Moradia', icon: Home, color: '#5B3DF5' }, { value: 'market', label: 'Mercado', icon: ShoppingCart, color: '#12B76A' }]} /></Field>
+            <Field label="Category" required><Select value={category} onChange={setCategory} options={[{ value: 'food', label: 'Alimentação', icon: Utensils, color: '#F59E0B' }, { value: 'home', label: 'Moradia', icon: Home, color: '#0E7C6B' }, { value: 'market', label: 'Mercado', icon: ShoppingCart, color: '#12B76A' }]} /></Field>
             <Field label="Long list (search)"><Select value={month} onChange={setMonth} placeholder="Pick a month" options={['January','February','March','April','May','June','July','August','September','October','November','December'].map((m) => ({ value: m, label: m }))} /></Field>
             <Field label="Amount" error="Enter a value above zero"><Input suffix="BRL" defaultValue="0" /></Field>
             <Field label="Notes"><Textarea placeholder="Optional" /></Field>

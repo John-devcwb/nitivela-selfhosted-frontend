@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import RectaMark from '../components/RectaMark';
+import NitivelaMark from '../components/NitivelaMark';
 
 // Sign in with Apple on the web needs Apple's OAuth code flow configured in Firebase (Services ID
 // + key). Turn it on with VITE_APPLE_SIGNIN=true once that is done; iOS works without it.
@@ -181,7 +181,7 @@ const Login = () => {
       <div className="relative max-w-md w-full space-y-7 bg-surface-elevated p-7 sm:p-8 rounded-2xl shadow-floating ring-1 ring-line-subtle">
         <div className="text-center">
           <div className="mark-hover mx-auto flex w-fit justify-center">
-            <RectaMark className="h-9 w-auto text-content" />
+            <NitivelaMark className="h-9 w-auto text-content" />
           </div>
           <h2 className="mt-5 font-rounded text-[28px] font-bold tracking-tight text-content">
             {isLogin ? t.loginTitle : t.signupTitle}

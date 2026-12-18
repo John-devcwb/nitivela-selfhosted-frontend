@@ -8,7 +8,7 @@ import { useJoinCodePreview, useRedeemJoinCode } from '../hooks/api/useHousehold
 import { saveHouseholdToLocalStorage } from '../utils/householdStorage';
 import { JOIN_CODE_LENGTH, clearPendingJoin, formatJoinCode, normalizeJoinCode, savePendingJoin } from '../utils/pendingJoin';
 import { Button, buttonClasses, Skeleton } from '../components/ui';
-import RectaMark from '../components/RectaMark';
+import NitivelaMark from '../components/NitivelaMark';
 
 /**
  * /join/<code>: the household invite link. Signed out, it keeps the code and sends the person to
@@ -116,7 +116,7 @@ const JoinHousehold = () => {
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
       <main className="relative max-w-md w-full space-y-6 bg-surface-elevated p-7 sm:p-8 rounded-2xl shadow-floating ring-1 ring-line-subtle text-center">
         <div className="mark-hover mx-auto flex w-fit justify-center">
-          <RectaMark className="h-9 w-auto text-content" />
+          <NitivelaMark className="h-9 w-auto text-content" />
         </div>
         <div className="flex items-center justify-center gap-2 text-brand">
           <Home className="h-4 w-4" aria-hidden="true" />

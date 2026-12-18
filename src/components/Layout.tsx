@@ -24,7 +24,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
-import RectaMark from "./RectaMark";
+import NitivelaMark from "./NitivelaMark";
 import { OnboardingModal } from "./OnboardingModal";
 import { VerificationModal } from "./VerificationModal";
 import { FeedbackModal } from "./FeedbackModal";
@@ -201,7 +201,7 @@ const Layout = () => {
               to="/home"
               className={`mark-hover flex items-center gap-2.5 hover:opacity-80 transition-opacity ${sidebarCollapsed ? 'mx-auto' : ''}`}
             >
-              <RectaMark className="h-6 w-auto text-content" />
+              <NitivelaMark className="h-6 w-auto text-content" />
               {!sidebarCollapsed && (
                 <span className="font-rounded text-lg font-semibold text-content">{t.appNameWithBeta}</span>
               )}

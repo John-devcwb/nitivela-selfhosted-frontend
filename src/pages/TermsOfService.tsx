@@ -36,7 +36,7 @@ const TermsOfService = () => {
               1. Aceitação dos Termos
             </h2>
             <p className="text-content-secondary leading-relaxed">
-              Ao acessar e usar o Nitivela, você concorda em cumprir e estar vinculado aos seguintes termos e condições de uso. 
+              Ao acessar e usar a Nitivela, você concorda em cumprir e estar vinculado aos seguintes termos e condições de uso. 
               Se você não concordar com alguma parte destes termos, não deve usar nosso serviço.
             </p>
           </section>
@@ -46,7 +46,7 @@ const TermsOfService = () => {
               2. Descrição do Serviço
             </h2>
             <p className="text-content-secondary leading-relaxed mb-4">
-              O Nitivela é uma plataforma de gerenciamento financeiro pessoal que permite aos usuários:
+              A Nitivela é uma plataforma de gerenciamento financeiro pessoal que permite aos usuários:
             </p>
             <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>Registrar e acompanhar transações financeiras</li>
@@ -63,7 +63,7 @@ const TermsOfService = () => {
               3. Conta de Usuário
             </h2>
             <p className="text-content-secondary leading-relaxed mb-4">
-              Para usar o Nitivela, você precisa criar uma conta. Você é responsável por:
+              Para usar a Nitivela, você precisa criar uma conta. Você é responsável por:
             </p>
             <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>Manter a confidencialidade de suas credenciais de acesso</li>
@@ -78,7 +78,7 @@ const TermsOfService = () => {
               4. Uso Aceitável
             </h2>
             <p className="text-content-secondary leading-relaxed mb-4">
-              Você concorda em não usar o Nitivela para:
+              Você concorda em não usar a Nitivela para:
             </p>
             <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>Qualquer propósito ilegal ou não autorizado</li>
@@ -94,7 +94,7 @@ const TermsOfService = () => {
               5. Propriedade Intelectual
             </h2>
             <p className="text-content-secondary leading-relaxed">
-              Todo o conteúdo do Nitivela, incluindo design, logotipos, textos, gráficos e software, é propriedade do Nitivela 
+              Todo o conteúdo da Nitivela, incluindo design, logotipos, textos, gráficos e software, é propriedade da Nitivela 
               ou de seus licenciadores e está protegido por leis de direitos autorais e outras leis de propriedade intelectual.
             </p>
           </section>
@@ -104,7 +104,7 @@ const TermsOfService = () => {
               6. Privacidade
             </h2>
             <p className="text-content-secondary leading-relaxed">
-              Seu uso do Nitivela também é regido por nossa Política de Privacidade. 
+              Seu uso da Nitivela também é regido por nossa Política de Privacidade. 
               Por favor, revise nossa Política de Privacidade para entender nossas práticas de coleta e uso de dados.
             </p>
           </section>
@@ -114,7 +114,7 @@ const TermsOfService = () => {
               7. Limitação de Responsabilidade
             </h2>
             <p className="text-content-secondary leading-relaxed mb-4">
-              O Nitivela é fornecido "como está" e "conforme disponível". Não garantimos que:
+              A Nitivela é fornecida "como está" e "conforme disponível". Não garantimos que:
             </p>
             <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>O serviço será ininterrupto, seguro ou livre de erros</li>

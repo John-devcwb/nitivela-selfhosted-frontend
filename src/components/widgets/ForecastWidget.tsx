@@ -152,7 +152,7 @@ export const ForecastWidget = ({ forecast, blurNumbers = false }: ForecastWidget
                   type="monotone"
                   dataKey="balance"
                   name={t.predictedBalance}
-                  stroke="#5B3DF5"
+                  stroke="#0E7C6B"
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   dot={{ r: 3 }}

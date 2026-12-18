@@ -12,7 +12,7 @@ interface CardStyle {
 
 // Same gradients as iOS CardStyles.swift (forAccountType).
 const TYPE_STYLES: Record<AccountType, CardStyle> = {
-  [AccountType.CHECKING]: { from: '#6D4CFF', to: '#3A22C7', accent: '#5B3DF5', icon: Banknote },
+  [AccountType.CHECKING]: { from: '#15917B', to: '#0B3D42', accent: '#0E7C6B', icon: Banknote },
   [AccountType.SAVINGS]: { from: '#12C48B', to: '#067A63', accent: '#12B76A', icon: Leaf },
   [AccountType.CREDIT]: { from: '#9B37E0', to: '#5B1E9E', accent: '#8B2FD6', icon: CreditCard },
   [AccountType.CASH]: { from: '#4A4A63', to: '#22222F', accent: '#3A3A52', icon: Wallet },
