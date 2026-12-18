@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint": "eslint . --report-unused-disable-directives",
     "prepare": "husky",
-    "bump-version": "node scripts/bump-version.js"
+    "bump-version": "node scripts/bump-version.js",
+    "predev": "node scripts/make-brand-icons.mjs",
+    "prebuild": "node scripts/make-brand-icons.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

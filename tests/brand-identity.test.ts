@@ -26,7 +26,7 @@ test('marca nova: fita contínua própria, sem geometria ou nome da marca antiga
     ...filesUnder('src'),
     'index.html',
     'public/site.webmanifest',
-    'scripts/make-brand-icons.py',
+    'scripts/make-brand-icons.mjs',
     'tailwind.config.js',
   ].filter((file) => /\.(tsx?|css|html|json|py|js|webmanifest)$/.test(file));
 
@@ -38,7 +38,7 @@ test('marca nova: fita contínua própria, sem geometria ou nome da marca antiga
 });
 
 test('marca nova: ícones e compartilhamento gerados da fita contínua', () => {
-  const script = read('scripts/make-brand-icons.py');
+  const script = read('scripts/make-brand-icons.mjs');
   assert.match(script, /fita contínua/i);
   assert.doesNotMatch(script, /Recta|Equilíbrio|recta-ios/);
 
